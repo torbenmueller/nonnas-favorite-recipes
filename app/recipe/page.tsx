@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Clock, Users, Minus, Plus, ChefHat } from "lucide-react"
+import { ArrowLeft, Clock, Users, Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,6 +15,7 @@ import { getRecipeAuth } from "@/lib/firebase"
 import { getRecipe, getRecipeTranslation, type Recipe, updateRecipe } from "@/lib/recipes"
 import Link from "next/link"
 import { translateIngredientUnit, useLanguage } from "@/lib/i18n"
+import { downloadRecipePdf } from "@/lib/recipe-pdf"
 
 const ADMIN_EMAILS = ["torben.jan.mueller@gmail.com"]
 
@@ -27,6 +28,8 @@ export default function RecipePage() {
   const [servings, setServings] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState(false)
 
   useEffect(() => {
     try {
@@ -108,21 +111,58 @@ export default function RecipePage() {
     return Math.round(adjustedAmount * 10) / 10
   }
 
+  const handleDownload = async () => {
+    setDownloading(true)
+    setDownloadError(false)
+    try {
+      await downloadRecipePdf({
+        title: content.title,
+        description: content.description,
+        category: content.category,
+        difficulty: getDifficultyLabel(recipe.difficulty),
+        cookTime: `${recipe.cookTime} ${t("recipe.minutes")}`,
+        servings: `${servings} ${servings === 1 ? t("recipe.serving") : t("recipe.servings")}`,
+        ingredientsHeading: t("recipe.ingredients"),
+        ingredients: recipe.ingredients.map((ingredient, index) =>
+          `${content.ingredients[index]?.name ?? ingredient.name}: ${formatAmount(ingredient.amount)} ${translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language)}`
+        ),
+        instructionsHeading: t("recipe.instructions"),
+        instructions: content.instructions,
+        tipHeading: t("recipe.tip"),
+        tip: content.tip || t("recipe.defaultTip"),
+      })
+    } catch (err) {
+      console.error("Could not download recipe PDF:", err)
+      setDownloadError(true)
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <Header />
+      <div className="print:hidden"><Header /></div>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
           <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t("recipe.back")}
           </Link>
-          {isAdmin && !editing && <Button type="button" variant="outline" onClick={() => setEditing(true)}>{t("recipe.edit")}</Button>}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="icon" aria-label={t("recipe.print")} title={t("recipe.print")} onClick={() => window.print()}>
+              <Printer aria-hidden="true" />
+            </Button>
+            <Button type="button" variant="outline" size="icon" aria-label={t("recipe.downloadPdf")} title={t("recipe.downloadPdf")} disabled={downloading} onClick={handleDownload}>
+              <FileDown aria-hidden="true" />
+            </Button>
+            {isAdmin && !editing && <Button type="button" variant="outline" onClick={() => setEditing(true)}>{t("recipe.edit")}</Button>}
+          </div>
+          {downloadError && <p role="alert" className="mt-4 text-sm text-red-700 print:hidden">{t("recipe.downloadError")}</p>}
         </div>
 
         {editing && user && (
-          <Card className="mt-6">
+          <Card className="mt-6 print:hidden">
             <CardHeader><CardTitle>{t("recipe.edit")}</CardTitle></CardHeader>
             <CardContent>
               <RecipeForm
@@ -144,7 +184,7 @@ export default function RecipePage() {
 
         {/* Recipe Header */}
         <div className="mb-8 mt-4">
-          <CardImage src={recipe.image} alt={recipe.title} />
+          <CardImage src={recipe.image} alt={recipe.title} className="print:max-w-xs" />
 
           <div className="flex flex-wrap items-center gap-3 my-4">
             <Badge variant="outline" className="text-sm border-transparent bg-gray-200 text-gray-800">{content.category}</Badge>
@@ -160,7 +200,7 @@ export default function RecipePage() {
               <Clock className="h-5 w-5" />
               <span>{recipe.cookTime} {t("recipe.minutes")}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 print:hidden">
               <Users className="h-5 w-5" />
               <span>{recipe.servings} {t("recipe.servings")}</span>
             </div>
@@ -177,6 +217,7 @@ export default function RecipePage() {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="print:hidden"
                     onClick={() => setServings(Math.max(1, servings - 1))}
                     disabled={servings <= 1}
                   >
@@ -185,7 +226,7 @@ export default function RecipePage() {
                   <span className="text-sm font-normal px-3">
                     {servings} {servings === 1 ? t("recipe.serving") : t("recipe.servings")}
                   </span>
-                  <Button variant="outline" size="sm" onClick={() => setServings(servings + 1)}>
+                  <Button variant="outline" size="sm" className="print:hidden" onClick={() => setServings(servings + 1)}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -214,7 +255,7 @@ export default function RecipePage() {
               <ol className="space-y-4">
                 {content.instructions.map((instruction, index) => (
                   <li key={index} className="flex gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    <span className="flex-shrink-0 w-6 h-6 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-full flex items-center justify-center text-sm font-medium print:bg-none print:text-black print:border print:border-gray-400">
                       {index + 1}
                     </span>
                     <span className="text-gray-700 leading-relaxed">{instruction}</span>
@@ -242,7 +283,9 @@ export default function RecipePage() {
           </CardContent>
         </Card>
       </main>
-      <Footer onCategorySelect={(category) => router.push(`/?category=${encodeURIComponent(category)}`)} />
+      <div className="print:hidden">
+        <Footer onCategorySelect={(category) => router.push(`/?category=${encodeURIComponent(category)}`)} />
+      </div>
     </div>
   )
 }

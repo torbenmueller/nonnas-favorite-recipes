@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { Clock, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { Header } from '@/components/header'
 import Image from "next/image"
 
 import { CardImage } from "@/components/ui/card-image"
+import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 import { getRecipeTranslation, getRecipes, type Recipe } from "@/lib/recipes"
 import { useLanguage } from "@/lib/i18n"
 
@@ -22,6 +23,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [page, setPage] = useState(1)
+  const recipeGridRef = useRef<HTMLDivElement>(null)
   const itemsPerPage = 12
   const categories = ["All", ...new Set(recipes.map((recipe) => recipe.category))]
 
@@ -40,6 +42,10 @@ export default function HomePage() {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    setPage(1)
+  }, [language])
+
   const handleCategorySelect = (category: string) => {
     setSelectedCategory(category)
     setPage(1)
@@ -52,11 +58,22 @@ export default function HomePage() {
     return matchesCategory && matchesSearch
   })
 
-  // Get paginated recipes
+  const totalPages = Math.ceil(filteredRecipes.length / itemsPerPage)
+  const currentPage = Math.min(page, Math.max(totalPages, 1))
   const paginatedRecipes = filteredRecipes.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   )
+  const firstPageNumber = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
+  const pageNumbers = Array.from(
+    { length: Math.min(totalPages, 5) },
+    (_, index) => firstPageNumber + index
+  )
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage)
+    recipeGridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -144,7 +161,7 @@ export default function HomePage() {
         </div>
 
         {/* Recipe Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div ref={recipeGridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {loading && (
             <div className="col-span-full flex justify-center items-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
@@ -189,14 +206,39 @@ export default function HomePage() {
             )
           })}
         </div>
-        {paginatedRecipes.length > 0 && filteredRecipes.length > page * itemsPerPage && (
-          <div className="flex justify-center mt-8">
-            <Button
-              onClick={() => setPage(prev => prev + 1)}
-              className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
-            >
-              {t("home.loadMore")}
-            </Button>
+        {totalPages > 1 && (
+          <div className="mt-8">
+            <Pagination aria-label={t("home.pagination")}>
+              <PaginationContent className="flex-wrap justify-center">
+                <PaginationItem>
+                  <Button type="button" variant="outline" disabled={currentPage === 1} onClick={() => handlePageChange(currentPage - 1)}>
+                    {t("home.previousPage")}
+                  </Button>
+                </PaginationItem>
+                {pageNumbers.map((pageNumber) => (
+                  <PaginationItem key={pageNumber}>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant={pageNumber === currentPage ? "default" : "outline"}
+                      aria-label={`${t("home.page")} ${pageNumber}`}
+                      aria-current={pageNumber === currentPage ? "page" : undefined}
+                      onClick={() => handlePageChange(pageNumber)}
+                    >
+                      {pageNumber}
+                    </Button>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <Button type="button" variant="outline" disabled={currentPage === totalPages} onClick={() => handlePageChange(currentPage + 1)}>
+                    {t("home.nextPage")}
+                  </Button>
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+            <p role="status" className="mt-2 text-center text-sm text-gray-600">
+              {t("home.page")} {currentPage} {t("home.of")} {totalPages}
+            </p>
           </div>
         )}
         {error && <p role="alert" className="text-center text-red-700 py-8">{t("home.loadError")}</p>}
