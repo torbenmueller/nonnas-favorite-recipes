@@ -154,7 +154,9 @@ export function Footer({ onCategorySelect }: FooterProps) {
                 <span className="text-gray-600 text-sm">
                   Am Hammershöfchen 23
                   <br />
-                  45219 Essen, Germany
+                  45219 Essen
+                  <br />
+                  {t("footer.country")}
                 </span>
               </div>
             </div>

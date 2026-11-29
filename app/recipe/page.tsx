@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Clock, Users, Minus, Plus, ChefHat } from "lucide-react"
+import { ArrowLeft, Clock, Users, Minus, Plus, ChefHat } from "lucide-react"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -114,7 +114,10 @@ export default function RecipePage() {
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="text-orange-700 underline">{t("recipe.back")}</Link>
+          <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t("recipe.back")}
+          </Link>
           {isAdmin && !editing && <Button type="button" variant="outline" onClick={() => setEditing(true)}>{t("recipe.edit")}</Button>}
         </div>
 

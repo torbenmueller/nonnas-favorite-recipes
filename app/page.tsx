@@ -103,29 +103,28 @@ export default function HomePage() {
         onRandomRecipe={recipes.length ? handleRandomRecipe : undefined}
       />
 
-      <div className="bg-image">
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-8">
-          <div className="md:w-1/2 w-full">
-            <span className="text-lg text-gray-600">{t("home.eyebrow")}</span>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              {t("home.title")}
-              <Image src="/images/it.svg" alt="Italian flag" width={32} height={32} />
-            </h2>
-            <p className="text-xl text-gray-900 max-w-2xl mb-8">
-              {t("home.description")}
-            </p>
-            <h1 className="text-orange-600 benvenuti mb-4">Buon appetito!</h1>
-          </div>
-          <div className="md:w-1/2 w-full flex justify-center">
-            <img
-              src="/images/italian_family.jpg"
-              alt="Italian Family"
-              
-            />
+      <div className="bg-image border-b-2 border-orange-300">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="md:w-1/2 w-full">
+              <span className="text-lg text-gray-600">{t("home.eyebrow")}</span>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                {t("home.title")}
+                <Image src="/images/it.svg" alt="Italian flag" width={32} height={32} />
+              </h2>
+              <p className="text-xl text-gray-900 max-w-2xl mb-8">
+                {t("home.description")}
+              </p>
+              <h1 className="text-orange-600 benvenuti mb-4">Buon appetito!</h1>
+            </div>
+            <div className="md:w-1/2 w-full flex justify-center">
+              <img src="/images/italian_family.jpg" alt="Italian Family" />
+            </div>
           </div>
         </div>
+      </div>
 
+      <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2 mb-8 justify-center">
           {categories.map((category) => (
@@ -167,7 +166,7 @@ export default function HomePage() {
                   <Badge variant="outline" className={`text-sm border-transparent ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
                 </div>
               <CardTitle className="text-xl mb-2">{content.title}</CardTitle>
-              <p className="text-gray-700 text-sm mb-4">{content.description}</p>
+              <p className="text-gray-700 text-sm leading-5 h-[3.75rem] line-clamp-3 mb-4">{content.description}</p>
                 <div className="flex items-center gap-4 text-sm text-gray-500">
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
@@ -255,7 +254,6 @@ export default function HomePage() {
         </section>
       </main>
       <Footer onCategorySelect={handleCategorySelect} />
-      </div>
     </div>
   )
 }
