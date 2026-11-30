@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import '@fontsource/italianno'
 import '@fontsource/lobster'
+import '@fontsource-variable/playwrite-it-moderna'
 import { ScrollToTopOnBack } from '@/components/scroll-to-top-on-navigation'
 import { LanguageProvider } from '@/lib/i18n'
 

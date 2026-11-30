@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import { Clock, Users } from "lucide-react"
+import { Clock, Send, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -132,7 +132,7 @@ export default function HomePage() {
               <p className="text-xl text-gray-900 max-w-2xl mb-8">
                 {t("home.description")}
               </p>
-              <h1 className="text-orange-600 benvenuti mb-4">Buon appetito!</h1>
+              <h1 className="text-orange-600 benvenuti mb-4 playwrite-it-moderna">Buon appetito!</h1>
             </div>
             <div className="md:w-1/2 w-full flex justify-center">
               <img src="/images/italian_family.jpg" alt="Italian Family" />
@@ -248,49 +248,58 @@ export default function HomePage() {
           </div>
         )}
         <section aria-labelledby="newsletter-heading" className="mt-12">
-          <Card className="border-orange-300 bg-amber-50">
-            <div className="grid gap-6 p-6 md:grid-cols-2 md:items-start">
+          <Card className="grid overflow-hidden border-orange-300 bg-orange-500 md:grid-cols-2">
+            <div className="grid gap-4 p-6">
               <div className="space-y-2">
-                <h2 id="newsletter-heading" className="text-xl font-semibold text-gray-900">{t("footer.newsletter")}</h2>
-                <p className="text-gray-600 text-sm">{t("footer.newsletterDescription")}</p>
+                <h2 id="newsletter-heading" className="playwrite-it-moderna flex items-center gap-3 text-5xl font-bold text-black">
+                  {t("footer.newsletter")}
+                  <Send aria-hidden="true" className="h-10 w-10 flex-shrink-0" />
+                </h2>
+                <p className="text-black text-xl">{t("footer.newsletterDescription")}</p>
               </div>
               <form
                 action="https://nonnas-favorite-recipes.us6.list-manage.com/subscribe/post?u=ab34b074927fdf20b97be28b5&amp;id=7f2ddad826&amp;f_id=001d5ee0f0"
                 method="post"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="space-y-2"
+                className="space-y-4"
               >
                 <label htmlFor="newsletter-email" className="sr-only">{t("footer.emailAddress")}</label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="newsletter-email"
-                    type="email"
-                    name="EMAIL"
-                    placeholder={t("footer.emailPlaceholder")}
-                    autoComplete="email"
-                    required
-                    className="w-full px-3 py-2 border border-orange-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  />
-                  <button type="submit" className="bg-gradient-to-r from-orange-600 to-red-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:from-orange-700 hover:to-red-700 transition-colors">
-                    {t("footer.subscribe")}
-                  </button>
-                </div>
-                <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  name="EMAIL"
+                  placeholder={t("footer.emailPlaceholder")}
+                  autoComplete="email"
+                  required
+                  className="w-full px-3 py-2 border border-orange-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                />
+                <label className="flex items-start gap-2 text-black">
                   <input type="checkbox" required className="mt-1" />
-                  <span>
-                    {t("footer.newsletterConsent")}{" "}
-                    <Link className="link" href="/legal/privacy-policy">{t("footer.privacy")}</Link>.
-                  </span>
+                  <p className="text-sm">
+                    {t("footer.newsletterConsent")}
+                  </p>
                 </label>
+                <button type="submit" className="bg-white hover:bg-green-600 text-black hover:text-white py-2 px-4 rounded-md">
+                  {t("footer.subscribe")}
+                </button>
                 <div aria-hidden="true" className="absolute -left-[5000px]">
                   <input type="text" name="b_ab34b074927fdf20b97be28b5_7f2ddad826" tabIndex={-1} autoComplete="off" />
                 </div>
-                <p className="text-xs text-gray-600">{t("footer.mailchimpNotice")}</p>
+                <p className="pt-4 text-sm text-black">{t("footer.mailchimpNotice")}</p>
                 <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block">
                   <img src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} />
                 </a>
               </form>
+            </div>
+            <div className="relative min-h-56">
+              <Image
+                src="/images/italian_nonna.jpg"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </Card>
         </section>
