@@ -14,7 +14,7 @@ const code = typescript.transpileModule(source, {
   },
 }).outputText
 
-function createHome(recipeCount) {
+function createHome(recipeCount, loading = false) {
   const recipes = Array.from({ length: recipeCount }, (_, index) => ({
     id: `recipe-${index + 1}`,
     title: `Recipe ${String(index + 1).padStart(2, "0")}`,
@@ -25,7 +25,7 @@ function createHome(recipeCount) {
     servings: 2,
     description: "Description",
   }))
-  const state = ["All", "", recipes, false, false, 1]
+  const state = ["All", "", loading ? [] : recipes, loading, false, 1]
   let hook = 0
   let scrolls = 0
   const api = {}
@@ -73,14 +73,44 @@ function createHome(recipeCount) {
     walk(root)
     return {
       cards: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("recipe-")).map((node) => node.key),
+      skeletons: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("skeleton-")),
+      loadingStatus: nodes.find((node) => node.props.role === "status" && node.props.children === "home.loading"),
+      loadError: nodes.some((node) => node.props.role === "alert" && node.props.children === "home.loadError"),
       button: (label) => nodes.find((node) => node.type === "Button" && (node.props["aria-label"] === label || node.props.children === label)),
       header: nodes.find((node) => node.type === "Header"),
       pagination: nodes.find((node) => node.type === "Pagination"),
       noResults: nodes.some((node) => node.type === "p" && node.props.children === "home.noResults"),
     }
   }
-  return { render, getScrolls: () => scrolls }
+  return {
+    render,
+    getScrolls: () => scrolls,
+    finishLoading: (failed = false) => {
+      state[2] = failed ? [] : recipes
+      state[3] = false
+      state[4] = failed
+    },
+  }
 }
+
+test("recipe card placeholders are replaced by results or an error after loading", () => {
+  for (const failed of [false, true]) {
+    const home = createHome(3, true)
+    let view = home.render()
+    assert.equal(view.skeletons.length, 12)
+    assert.ok(view.skeletons.every((card) => card.props["aria-hidden"] === "true"))
+    assert.ok(view.loadingStatus)
+    assert.equal(view.noResults, false)
+
+    home.finishLoading(failed)
+    view = home.render()
+    assert.equal(view.skeletons.length, 0)
+    assert.equal(view.loadingStatus, undefined)
+    assert.equal(view.cards.length, failed ? 0 : 3)
+    assert.equal(view.loadError, failed)
+    assert.equal(view.noResults, false)
+  }
+})
 
 test("page controls show distinct pages and disable navigation at the boundaries", () => {
   const home = createHome(29)

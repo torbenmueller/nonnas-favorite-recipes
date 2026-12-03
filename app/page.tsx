@@ -12,6 +12,7 @@ import Image from "next/image"
 
 import { CardImage } from "@/components/ui/card-image"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
+import { Skeleton } from "@/components/ui/skeleton"
 import { getRecipeTranslation, getRecipes, type Recipe } from "@/lib/recipes"
 import { useLanguage } from "@/lib/i18n"
 
@@ -161,12 +162,28 @@ export default function HomePage() {
         </div>
 
         {/* Recipe Grid */}
-        <div ref={recipeGridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading && (
-            <div className="col-span-full flex justify-center items-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-            </div>
-          )}
+        {loading && <p role="status" className="sr-only">{t("home.loading")}</p>}
+        <div ref={recipeGridRef} aria-busy={loading} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {loading && Array.from({ length: itemsPerPage }, (_, index) => (
+            <Card key={`skeleton-${index}`} aria-hidden="true" className="overflow-hidden">
+              <Skeleton className="aspect-[16/9] w-full rounded-none motion-reduce:animate-none" />
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <Skeleton className="h-6 w-20 motion-reduce:animate-none" />
+                  <Skeleton className="h-6 w-16 motion-reduce:animate-none" />
+                </div>
+                <Skeleton className="h-6 w-3/4 mb-2 motion-reduce:animate-none" />
+                <div className="h-[3.75rem] mb-4 space-y-2">
+                  <Skeleton className="h-4 w-full motion-reduce:animate-none" />
+                  <Skeleton className="h-4 w-5/6 motion-reduce:animate-none" />
+                </div>
+                <Skeleton className="h-5 w-1/2 motion-reduce:animate-none" />
+              </CardContent>
+              <CardFooter className="p-4 pt-0">
+                <Skeleton className="h-10 w-full motion-reduce:animate-none" />
+              </CardFooter>
+            </Card>
+          ))}
           
           {paginatedRecipes.map((recipe: Recipe) => {
             const content = getRecipeTranslation(recipe, language)

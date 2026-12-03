@@ -141,7 +141,7 @@ export default function RecipePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <div className="print:hidden"><Header /></div>
+      <div className="sticky top-0 z-40 print:hidden"><Header /></div>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
