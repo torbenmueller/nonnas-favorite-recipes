@@ -1,15 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { ArrowLeft, Clock, Users, Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CardImage } from "@/components/ui/card-image"
 import { Badge } from "@/components/ui/badge"
-import { Footer } from "@/components/footer"
-import { Header } from "@/components/header"
+import { RecipeLayout, RecipeLoading } from "@/components/recipe-layout"
 import { RecipeForm } from "@/components/recipe-form"
 import { getRecipeAuth } from "@/lib/firebase"
 import { getRecipe, getRecipeTranslation, type Recipe, updateRecipe } from "@/lib/recipes"
@@ -21,7 +19,6 @@ const ADMIN_EMAILS = ["torben.jan.mueller@gmail.com"]
 
 export default function RecipePage() {
   const { language, t } = useLanguage()
-  const router = useRouter()
   const [recipe, setRecipe] = useState<Recipe | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [editing, setEditing] = useState(false)
@@ -59,17 +56,19 @@ export default function RecipePage() {
   }, [])
 
   if (loading) {
-    return <p className="min-h-screen flex items-center justify-center text-center" role="status">{t("recipe.loading")}</p>
+    return <RecipeLoading />
   }
 
   if (error || !recipe) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-red-50 to-green-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">{error ? t("recipe.loadError") : t("recipe.notFound")}</h1>
-          <Link href="/" className="text-orange-700 underline">{t("recipe.back")}</Link>
-        </div>
-      </div>
+      <RecipeLayout>
+        <main className="flex flex-1 items-center justify-center px-4 py-8">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">{error ? t("recipe.loadError") : t("recipe.notFound")}</h1>
+            <Link href="/" className="text-orange-700 underline">{t("recipe.back")}</Link>
+          </div>
+        </main>
+      </RecipeLayout>
     )
   }
 
@@ -140,10 +139,8 @@ export default function RecipePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <div className="sticky top-0 z-40 print:hidden"><Header /></div>
-
-      <main className="max-w-4xl mx-auto px-4 py-8">
+    <RecipeLayout>
+      <main className="w-full max-w-4xl mx-auto flex-1 mb-16 px-4 py-8 print:mb-0">
         <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
           <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -283,9 +280,6 @@ export default function RecipePage() {
           </CardContent>
         </Card>
       </main>
-      <div className="print:hidden">
-        <Footer onCategorySelect={(category) => router.push(`/?category=${encodeURIComponent(category)}`)} />
-      </div>
-    </div>
+    </RecipeLayout>
   )
 }

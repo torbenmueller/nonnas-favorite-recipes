@@ -26,6 +26,8 @@ function createHome(recipeCount, loading = false) {
     description: "Description",
   }))
   const state = ["All", "", loading ? [] : recipes, loading, false, 1]
+  let navigating = false
+  let destination
   let hook = 0
   let scrolls = 0
   const api = {}
@@ -47,8 +49,10 @@ function createHome(recipeCount, loading = false) {
         },
         useEffect: () => {},
         useRef: () => ({ current: { scrollIntoView: () => { scrolls++ } } }),
+        useTransition: () => [navigating, (callback) => { navigating = true; callback() }],
       }
       if (id === "next/link" || id === "next/image") return { default: id }
+      if (id === "next/navigation") return { useRouter: () => ({ push: (href) => { destination = href } }) }
       if (id === "@/lib/i18n") return { useLanguage: () => ({ language: "en", t: (key) => key }) }
       if (id === "@/lib/recipes") return {
         getRecipeTranslation: (recipe) => recipe,
@@ -75,6 +79,8 @@ function createHome(recipeCount, loading = false) {
       cards: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("recipe-")).map((node) => node.key),
       skeletons: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("skeleton-")),
       loadingStatus: nodes.find((node) => node.props.role === "status" && node.props.children === "home.loading"),
+      recipeLoading: nodes.find((node) => node.type === "RecipeLoading"),
+      recipeLink: nodes.find((node) => node.type === "next/link" && String(node.props.href).startsWith("/recipe/?id=")),
       loadError: nodes.some((node) => node.props.role === "alert" && node.props.children === "home.loadError"),
       button: (label) => nodes.find((node) => node.type === "Button" && (node.props["aria-label"] === label || node.props.children === label)),
       header: nodes.find((node) => node.type === "Header"),
@@ -85,6 +91,7 @@ function createHome(recipeCount, loading = false) {
   return {
     render,
     getScrolls: () => scrolls,
+    getDestination: () => destination,
     finishLoading: (failed = false) => {
       state[2] = failed ? [] : recipes
       state[3] = false
@@ -92,6 +99,26 @@ function createHome(recipeCount, loading = false) {
     },
   }
 }
+
+test("navigating to a recipe immediately shows the recipe loading screen", () => {
+  const home = createHome(1)
+  const view = home.render()
+  assert.equal(view.recipeLoading, undefined)
+  assert.equal(view.recipeLink.props.href, "/recipe/?id=recipe-1")
+  let prevented = false
+  view.recipeLink.props.onClick({ button: 0, preventDefault: () => { prevented = true } })
+  assert.equal(prevented, true)
+  assert.equal(home.getDestination(), "/recipe/?id=recipe-1")
+  assert.ok(home.render().recipeLoading)
+})
+
+test("modified recipe link clicks do not replace the current page", () => {
+  for (const event of [{ button: 1 }, { button: 0, ctrlKey: true }, { button: 0, metaKey: true }, { button: 0, shiftKey: true }, { button: 0, altKey: true }, { button: 0, defaultPrevented: true }]) {
+    const home = createHome(1)
+    home.render().recipeLink.props.onClick(event)
+    assert.equal(home.render().recipeLoading, undefined)
+  }
+})
 
 test("recipe card placeholders are replaced by results or an error after loading", () => {
   for (const failed of [false, true]) {

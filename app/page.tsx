@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useTransition } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Clock, Send, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,6 +12,7 @@ import { Header } from '@/components/header'
 import Image from "next/image"
 
 import { CardImage } from "@/components/ui/card-image"
+import { RecipeLoading } from "@/components/recipe-layout"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getRecipeTranslation, getRecipes, type Recipe } from "@/lib/recipes"
@@ -18,12 +20,14 @@ import { useLanguage } from "@/lib/i18n"
 
 export default function HomePage() {
   const { language, t } = useLanguage()
+  const router = useRouter()
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [searchQuery, setSearchQuery] = useState("")
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [page, setPage] = useState(1)
+  const [openingRecipe, startOpeningRecipe] = useTransition()
   const recipeGridRef = useRef<HTMLDivElement>(null)
   const itemsPerPage = 12
   const categories = ["All", ...new Set(recipes.map((recipe) => recipe.category))]
@@ -113,6 +117,10 @@ export default function HomePage() {
     window.location.href = `/recipe/?id=${randomRecipe.id}`
   }
 
+  if (openingRecipe) {
+    return <div className="fixed inset-0 z-50 overflow-y-auto"><RecipeLoading /></div>
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
       <Header 
@@ -188,9 +196,9 @@ export default function HomePage() {
           {paginatedRecipes.map((recipe: Recipe) => {
             const content = getRecipeTranslation(recipe, language)
             return (
-            <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+            <Card key={recipe.id} className="group overflow-hidden hover:shadow-lg transition-shadow">
               <CardHeader className="p-0">
-              <CardImage src={recipe.image} alt={content.title} />
+              <CardImage src={recipe.image} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
               </CardHeader>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
@@ -213,11 +221,19 @@ export default function HomePage() {
                 </div>
               </CardContent>
               <CardFooter className="p-4 pt-0">
-                <Link href={`/recipe/?id=${recipe.id}`} className="w-full">
-                  <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700">
+                <Button asChild className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700">
+                  <Link
+                    href={`/recipe/?id=${recipe.id}`}
+                    onClick={(event) => {
+                      if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault()
+                        startOpeningRecipe(() => router.push(`/recipe/?id=${recipe.id}`))
+                      }
+                    }}
+                  >
                     {t("home.viewRecipe")}
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardFooter>
             </Card>
             )
