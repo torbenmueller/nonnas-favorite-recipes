@@ -65,7 +65,10 @@ export default function RecipePage() {
         <main className="flex flex-1 items-center justify-center px-4 py-8">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">{error ? t("recipe.loadError") : t("recipe.notFound")}</h1>
-            <Link href="/" className="text-orange-700 underline">{t("recipe.back")}</Link>
+            <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t("recipe.back")}
+            </Link>
           </div>
         </main>
       </RecipeLayout>

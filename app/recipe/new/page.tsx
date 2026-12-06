@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, type FormEvent } from "react"
+import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -97,7 +98,10 @@ export default function NewRecipePage() {
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
       <Header />
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <Link href="/" className="text-orange-700 underline">{t("new.back")}</Link>
+        <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("new.back")}
+        </Link>
         <h1 className="text-3xl font-bold my-6">{t("new.title")}</h1>
         {error && <p role="alert" className="text-red-700 mb-4">{error}</p>}
         {message && <p role="status" className="text-green-700 mb-4">{message}</p>}

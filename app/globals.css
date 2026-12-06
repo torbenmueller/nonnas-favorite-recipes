@@ -2,22 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --transition-time: 0.2s;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-orange-600: #ea580c;
+  --color-orange-700: #c2410c;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-p {
+p, span {
   hyphens: auto;
   hyphenate-limit-chars: 6 3 3;
 }
 
 .link {
-  color: #d97706;
-  transition: color 0.3s;
+  color: var(--color-amber-600);
+  transition: color var(--transition-time);
 }
 
 .link:hover {
-  color: #b45309;
+  color: var(--color-amber-700);
+}
+
+@property --gradient-start {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --gradient-end {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+.gradient-button {
+  background-image: linear-gradient(to right, var(--gradient-start), var(--gradient-end));
+  transition: color var(--transition-time), background-color var(--transition-time), border-color var(--transition-time),
+    --gradient-start var(--transition-time), --gradient-end var(--transition-time);
+}
+
+.gradient-orange-red {
+  --gradient-start: var(--color-orange-600);
+  --gradient-end: var(--color-red-600);
+}
+
+.gradient-orange-red:hover {
+  --gradient-start: var(--color-orange-700);
+  --gradient-end: var(--color-red-700);
+}
+
+.gradient-amber-orange {
+  --gradient-start: var(--color-amber-600);
+  --gradient-end: var(--color-orange-600);
+}
+
+.gradient-amber-orange:hover {
+  --gradient-start: var(--color-amber-700);
+  --gradient-end: var(--color-orange-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-button {
+    transition: none;
+  }
 }
 
 .lobster-regular {
@@ -50,8 +108,6 @@ p {
   background-image: url("/images/istockphoto-885346190-1024x1024.jpg");
   background-repeat: repeat;
   opacity: 0.2;
-  /* mask-image: linear-gradient(to bottom, transparent, black);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black); */
   pointer-events: none;
 }
 

@@ -5,6 +5,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
 import { useLanguage } from "@/lib/i18n"
+import { ArrowLeft } from "lucide-react"
 
 export default function TermsAndConditionsPage() {
   const router = useRouter()
@@ -18,7 +19,10 @@ export default function TermsAndConditionsPage() {
           <button type="button" onClick={() => {
             scrollToTopOnNextNavigation()
             router.back()
-          }} className="text-orange-700 underline">{t("legal.back")}</button>
+          }} className="inline-flex items-center gap-2 text-orange-700 underline">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t("legal.back")}
+            </button>
           
           <div className="bg-white rounded-lg shadow-md p-6 mt-6">
             <h1 className="text-3xl font-bold mb-6 text-gray-900">{t("terms.title")}</h1>

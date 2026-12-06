@@ -67,6 +67,15 @@ test("recipe layout keeps the header and footer through loading, success and fai
     assert.equal(nodes.filter((node) => node.type === "Header").length, 1)
     assert.equal(nodes.filter((node) => node.type === "Footer").length, 1)
     assert.equal(nodes.filter((node) => node.type === "main").length, 1)
-    if (scenario.message) assert.ok(nodes.some((node) => node.props.children === scenario.message))
+    if (scenario.loading) {
+      const status = nodes.find((node) => node.props.role === "status")
+      assert.equal(status.props.children[0], scenario.message)
+      const spinner = status.props.children[1]
+      assert.equal(spinner.type, "LoaderCircle")
+      assert.equal(spinner.props["aria-hidden"], "true")
+      assert.match(spinner.props.className, /motion-reduce:animate-none/)
+    } else if (scenario.message) {
+      assert.ok(nodes.some((node) => node.props.children === scenario.message))
+    }
   }
 })

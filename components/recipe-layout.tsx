@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { LoaderCircle } from "lucide-react"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { useLanguage } from "@/lib/i18n"
@@ -26,7 +27,10 @@ export function RecipeLoading() {
   return (
     <RecipeLayout>
       <main className="flex flex-1 items-center justify-center px-4 py-8 text-center">
-        <p role="status">{t("recipe.loading")}</p>
+        <p role="status" className="flex items-center justify-center gap-2">
+          {t("recipe.loading")}
+          <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+        </p>
       </main>
     </RecipeLayout>
   )

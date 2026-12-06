@@ -160,7 +160,7 @@ export default function HomePage() {
               onClick={() => handleCategorySelect(category)}
               className={
                 selectedCategory === category
-                  ? "bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
+                  ? "gradient-button gradient-orange-red"
                   : ""
               }
             >
@@ -221,7 +221,7 @@ export default function HomePage() {
                 </div>
               </CardContent>
               <CardFooter className="p-4 pt-0">
-                <Button asChild className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700">
+                <Button asChild className="w-full gradient-button gradient-amber-orange">
                   <Link
                     href={`/recipe/?id=${recipe.id}`}
                     onClick={(event) => {
@@ -313,7 +313,7 @@ export default function HomePage() {
                     {t("footer.newsletterConsent")}
                   </p>
                 </label>
-                <button type="submit" className="bg-white hover:bg-green-600 text-black hover:text-white py-2 px-4 rounded-md">
+                <button type="submit" className="bg-white hover:bg-green-600 text-black hover:text-white transition-colors motion-reduce:transition-none py-2 px-4 rounded-md">
                   {t("footer.subscribe")}
                 </button>
                 <div aria-hidden="true" className="absolute -left-[5000px]">
