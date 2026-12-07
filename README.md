@@ -91,6 +91,7 @@ without rebuilding the site. A browser reload fetches the latest recipe data.
 Firebase usage is subject to its quotas and pricing.
 
 Visitors can choose English, German, or Italian from the language selector in
-the header. The choice is saved in the browser. New recipes require their text
+the header. The choice is saved in browser local storage and restored on the
+next visit. New recipes require their text
 to be entered in all three languages; existing recipes without translations
 continue to display their original text. Legal documents remain in English.

@@ -16,6 +16,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+html[data-language-pending] body {
+  visibility: hidden;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }

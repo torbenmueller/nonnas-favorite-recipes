@@ -38,6 +38,9 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.collectContact")}</li>
               </ul>
 
+              <h2 className="font-semibold mb-1">{t("privacy.languageStorage")}</h2>
+              <p className="mb-4">{t("privacy.languageStorageText")}</p>
+
               <h2 className="font-semibold mb-1">{t("privacy.use")}</h2>
               <p className="mb-1">{t("privacy.useLead")}</p>
               <ul className="mb-4 list-disc list-inside">

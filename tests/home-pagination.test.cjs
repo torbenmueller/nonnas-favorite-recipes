@@ -112,6 +112,15 @@ test("navigating to a recipe immediately shows the recipe loading screen", () =>
   assert.ok(home.render().recipeLoading)
 })
 
+test("the random recipe button immediately opens a recipe with the same loading screen", () => {
+  const home = createHome(1)
+  const view = home.render()
+  view.header.props.onRandomRecipe()
+  assert.equal(home.getDestination(), "/recipe/?id=recipe-1")
+  assert.ok(home.render().recipeLoading)
+  assert.equal(createHome(0).render().header.props.onRandomRecipe, undefined)
+})
+
 test("modified recipe link clicks do not replace the current page", () => {
   for (const event of [{ button: 1 }, { button: 0, ctrlKey: true }, { button: 0, metaKey: true }, { button: 0, shiftKey: true }, { button: 0, altKey: true }, { button: 0, defaultPrevented: true }]) {
     const home = createHome(1)

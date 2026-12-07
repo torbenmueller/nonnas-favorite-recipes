@@ -26,6 +26,23 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (["de", "it"].includes(window.localStorage.getItem("language"))) {
+              document.documentElement.setAttribute("data-language-pending", "");
+              window.setTimeout(function () {
+                if (document.documentElement.hasAttribute("data-language-pending")) {
+                  console.error("Language initialization timed out.");
+                  document.documentElement.removeAttribute("data-language-pending");
+                }
+              }, 10000);
+            }
+          } catch (error) {
+            console.error("Could not read the saved language:", error);
+          }
+        ` }} />
+      </head>
       <body suppressHydrationWarning>
         <LanguageProvider>
           <ScrollToTopOnBack />

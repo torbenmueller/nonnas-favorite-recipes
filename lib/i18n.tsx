@@ -120,6 +120,8 @@ const englishMessages = {
     "privacy.collectNewsletter": "Email address when you subscribe to our newsletter",
     "privacy.collectReviews": "Recipe ratings and reviews",
     "privacy.collectContact": "Contact information if you reach out to us",
+    "privacy.languageStorage": "Language preference",
+    "privacy.languageStorageText": "When you change the language, we save your choice in your browser's local storage so it can be restored on your next visit. The setting has no automatic expiry; you can remove it by clearing this site's local storage in your browser.",
     "privacy.use": "3. How We Use Your Information",
     "privacy.useLead": "We use your information to:",
     "privacy.useNewsletter": "Send you our newsletter if you subscribe",
@@ -302,6 +304,8 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
     "privacy.collectNewsletter": "E-Mail-Adresse bei der Anmeldung zu unserem Newsletter",
     "privacy.collectReviews": "Bewertungen und Rezensionen zu Rezepten",
     "privacy.collectContact": "Kontaktdaten, wenn du dich an uns wendest",
+    "privacy.languageStorage": "Spracheinstellung",
+    "privacy.languageStorageText": "Wenn du die Sprache änderst, speichern wir deine Auswahl im lokalen Speicher deines Browsers, damit sie bei deinem nächsten Besuch wiederhergestellt werden kann. Die Einstellung läuft nicht automatisch ab; du kannst sie löschen, indem du den lokalen Speicher dieser Website in deinem Browser löschst.",
     "privacy.use": "3. Wie wir deine Daten verwenden",
     "privacy.useLead": "Wir verwenden deine Daten, um:",
     "privacy.useNewsletter": "dir bei einer Anmeldung unseren Newsletter zu senden",
@@ -479,6 +483,8 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
     "privacy.collectNewsletter": "Indirizzo email quando ti iscrivi alla newsletter",
     "privacy.collectReviews": "Valutazioni e recensioni delle ricette",
     "privacy.collectContact": "Informazioni di contatto se ci contatti",
+    "privacy.languageStorage": "Preferenza della lingua",
+    "privacy.languageStorageText": "Quando cambi lingua, salviamo la tua scelta nella memoria locale del browser per ripristinarla alla tua prossima visita. L'impostazione non scade automaticamente; puoi eliminarla cancellando la memoria locale di questo sito nel browser.",
     "privacy.use": "3. Come utilizziamo i tuoi dati",
     "privacy.useLead": "Utilizziamo i tuoi dati per:",
     "privacy.useNewsletter": "inviarti la newsletter, se ti iscrivi",
@@ -596,13 +602,17 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en")
+  const [language, setLanguageState] = useState<Language>("en")
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    const storedLanguage = window.localStorage.getItem("language")
-    if (storedLanguage && isLanguage(storedLanguage)) {
-      setLanguage(storedLanguage)
+    try {
+      const storedLanguage = window.localStorage.getItem("language")
+      if (storedLanguage && isLanguage(storedLanguage)) {
+        setLanguageState(storedLanguage)
+      }
+    } catch (error) {
+      console.error("Could not read the saved language:", error)
     }
     setReady(true)
   }, [])
@@ -610,9 +620,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language
     if (ready) {
-      window.localStorage.setItem("language", language)
+      document.documentElement.removeAttribute("data-language-pending")
     }
   }, [language, ready])
+
+  const setLanguage = (selectedLanguage: Language) => {
+    setLanguageState(selectedLanguage)
+    try {
+      window.localStorage.setItem("language", selectedLanguage)
+    } catch (error) {
+      console.error("Could not save the selected language:", error)
+    }
+  }
 
   const t = (key: TranslationKey) => messages[language][key]
 

@@ -111,10 +111,14 @@ export default function HomePage() {
     return recipe ? getRecipeTranslation(recipe, language).category : category
   }
 
+  const openRecipe = (id: Recipe["id"]) => {
+    startOpeningRecipe(() => router.push(`/recipe/?id=${id}`))
+  }
+
   const handleRandomRecipe = () => {
     if (recipes.length === 0) return
     const randomRecipe = recipes[Math.floor(Math.random() * recipes.length)]
-    window.location.href = `/recipe/?id=${randomRecipe.id}`
+    openRecipe(randomRecipe.id)
   }
 
   if (openingRecipe) {
@@ -227,7 +231,7 @@ export default function HomePage() {
                     onClick={(event) => {
                       if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                         event.preventDefault()
-                        startOpeningRecipe(() => router.push(`/recipe/?id=${recipe.id}`))
+                        openRecipe(recipe.id)
                       }
                     }}
                   >
