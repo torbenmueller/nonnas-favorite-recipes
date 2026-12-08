@@ -1,8 +1,5 @@
 "use client"
 
-import { Dices, Search } from 'lucide-react'
-import { Input } from './ui/input'
-import { Button } from './ui/button'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLanguage, type Language } from '@/lib/i18n'
@@ -16,13 +13,7 @@ function isLanguage(value: string): value is Language {
   return LANGUAGE_OPTIONS.some((languageOption) => languageOption === value)
 }
 
-interface HeaderProps {
-  searchQuery?: string
-  onSearchChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
-  onRandomRecipe?: () => void
-}
-
-export function Header({ searchQuery = '', onSearchChange, onRandomRecipe }: HeaderProps) {
+export function Header() {
   const { language, setLanguage, t } = useLanguage()
 
   return (
@@ -42,33 +33,7 @@ export function Header({ searchQuery = '', onSearchChange, onRandomRecipe }: Hea
             </Link>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-            {(onSearchChange || onRandomRecipe) && (
-              <>
-              {onSearchChange && (
-                <div className="relative flex-1 md:w-80">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    type="search"
-                    placeholder={t("header.search")}
-                    value={searchQuery}
-                    onChange={onSearchChange}
-                    className="max-w-[400px] w-full pl-10 bg-white text-gray-900 border-0"
-                  />
-                </div>
-              )}
-              {onRandomRecipe && (
-                <Button
-                  type="button"
-                  onClick={onRandomRecipe}
-                  className="bg-green-600 hover:bg-green-700 text-white border-0 whitespace-nowrap w-full sm:w-auto [&_svg]:size-6"
-                >
-                  <Dices className="mr-2" />
-                  {t("header.random")}
-                </Button>
-              )}
-              </>
-            )}
+          <div className="flex items-center">
             <div className="text-sm whitespace-nowrap">
               <Select
                 value={language}

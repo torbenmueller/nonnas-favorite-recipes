@@ -84,6 +84,9 @@ function createHome(recipeCount, loading = false) {
       loadError: nodes.some((node) => node.props.role === "alert" && node.props.children === "home.loadError"),
       button: (label) => nodes.find((node) => node.type === "Button" && (node.props["aria-label"] === label || node.props.children === label)),
       header: nodes.find((node) => node.type === "Header"),
+      randomButton: nodes.find((node) => node.type === "Button" && Array.isArray(node.props.children) && node.props.children.includes("home.random")),
+      searchInput: nodes.find((node) => node.type === "Input"),
+      categorySelect: nodes.find((node) => node.type === "Select"),
       pagination: nodes.find((node) => node.type === "Pagination"),
       noResults: nodes.some((node) => node.type === "p" && node.props.children === "home.noResults"),
     }
@@ -115,10 +118,10 @@ test("navigating to a recipe immediately shows the recipe loading screen", () =>
 test("the random recipe button immediately opens a recipe with the same loading screen", () => {
   const home = createHome(1)
   const view = home.render()
-  view.header.props.onRandomRecipe()
+  view.randomButton.props.onClick()
   assert.equal(home.getDestination(), "/recipe/?id=recipe-1")
   assert.ok(home.render().recipeLoading)
-  assert.equal(createHome(0).render().header.props.onRandomRecipe, undefined)
+  assert.equal(createHome(0).render().randomButton, undefined)
 })
 
 test("modified recipe link clicks do not replace the current page", () => {
@@ -178,15 +181,15 @@ test("search and category changes reset the page and pagination reflects filtere
   let view = home.render()
   view.button("home.page 3").props.onClick()
   view = home.render()
-  view.header.props.onSearchChange({ target: { value: "Recipe 01" } })
+  view.searchInput.props.onChange({ target: { value: "Recipe 01" } })
   view = home.render()
   assert.deepEqual(view.cards, ["recipe-1"])
   assert.equal(view.pagination, undefined)
   assert.equal(view.noResults, false)
 
-  view.header.props.onSearchChange({ target: { value: "" } })
+  view.searchInput.props.onChange({ target: { value: "" } })
   view = home.render()
-  view.button("Pasta").props.onClick()
+  view.categorySelect.props.onValueChange("Pasta")
   view = home.render()
   assert.equal(view.cards.length, 12)
   assert.equal(view.button("home.page 1").props["aria-current"], "page")

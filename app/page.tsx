@@ -3,8 +3,10 @@
 import { useState, useEffect, useRef, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Clock, Send, Users } from "lucide-react"
+import { Clock, Dices, Search, Send, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Footer } from "@/components/footer"
@@ -83,13 +85,13 @@ export default function HomePage() {
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case "Easy":
-        return "bg-emerald-100 text-emerald-800"
+        return "bg-emerald-100 text-emerald-800 border-emerald-800"
       case "Medium":
-        return "bg-amber-100 text-amber-800"
+        return "bg-amber-100 text-amber-800 border-amber-800"
       case "Hard":
-        return "bg-red-100 text-red-800"
+        return "bg-red-100 text-red-800 border-red-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-gray-100 text-gray-800 border-gray-800"
     }
   }
 
@@ -127,11 +129,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <Header 
-        searchQuery={searchQuery}
-        onSearchChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearchQuery(e.target.value); setPage(1) }}
-        onRandomRecipe={recipes.length ? handleRandomRecipe : undefined}
-      />
+      <Header />
 
       <div className="bg-image border-b-2 border-orange-300">
         <div className="max-w-7xl mx-auto px-4 py-8">
@@ -155,22 +153,41 @@ export default function HomePage() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Category Filter */}
-        <div className="flex flex-wrap gap-2 mb-8 justify-center">
-          {categories.map((category) => (
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="recipe-search" className="sr-only">{t("home.search")}</label>
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              id="recipe-search"
+              type="search"
+              placeholder={t("home.search")}
+              value={searchQuery}
+              onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
+              className="w-full bg-white pl-10"
+            />
+          </div>
+          <Select value={selectedCategory} onValueChange={handleCategorySelect}>
+            <SelectTrigger aria-label={t("home.category.filter")} className="w-full bg-white sm:w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((category) => (
+                <SelectItem key={category} value={category}>
+                  {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {recipes.length > 0 && (
             <Button
-              key={category}
-              variant={selectedCategory === category ? "default" : "outline"}
-              onClick={() => handleCategorySelect(category)}
-              className={
-                selectedCategory === category
-                  ? "gradient-button gradient-orange-red"
-                  : ""
-              }
+              type="button"
+              onClick={handleRandomRecipe}
+              className="bg-green-600 text-white hover:bg-green-700 [&_svg]:size-6"
             >
-              {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
+              <Dices className="mr-2" />
+              {t("home.random")}
             </Button>
-          ))}
+          )}
         </div>
 
         {/* Recipe Grid */}
@@ -205,11 +222,11 @@ export default function HomePage() {
               <CardImage src={recipe.image} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
               </CardHeader>
               <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <Badge variant="outline" className="text-sm border-transparent bg-gray-200 text-gray-800">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
+                  <Badge variant="outline" className="text-sm border-gray-800 bg-gray-200 text-gray-800">
                   {content.category}
                   </Badge>
-                  <Badge variant="outline" className={`text-sm border-transparent ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
+                  <Badge variant="outline" className={`text-sm ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
                 </div>
               <CardTitle className="text-xl mb-2">{content.title}</CardTitle>
               <p className="text-gray-700 text-sm leading-5 h-[3.75rem] line-clamp-3 mb-4">{content.description}</p>

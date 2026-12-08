@@ -82,13 +82,13 @@ export default function RecipePage() {
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case "Easy":
-        return "bg-emerald-100 text-emerald-800"
+        return "bg-emerald-100 text-emerald-800 border-emerald-800"
       case "Medium":
-        return "bg-amber-100 text-amber-800"
+        return "bg-amber-100 text-amber-800 border-amber-800"
       case "Hard":
-        return "bg-red-100 text-red-800"
+        return "bg-red-100 text-red-800 border-red-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-gray-100 text-gray-800 border-gray-800"
     }
   }
 
@@ -187,8 +187,8 @@ export default function RecipePage() {
           <CardImage src={recipe.image} alt={recipe.title} className="print:max-w-xs" />
 
           <div className="flex flex-wrap items-center gap-3 my-4">
-            <Badge variant="outline" className="text-sm border-transparent bg-gray-200 text-gray-800">{content.category}</Badge>
-            <Badge variant="outline" className={`text-sm border-transparent ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
+            <Badge variant="outline" className="text-sm border-gray-800 bg-gray-200 text-gray-800">{content.category}</Badge>
+            <Badge variant="outline" className={`text-sm ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
           </div>
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{content.title}</h1>
