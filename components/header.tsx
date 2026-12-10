@@ -18,22 +18,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-red-700 text-white shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-4 relative">
-              <div className="absolute w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
-                <Image src="/images/Nonna.jpg" alt="Nonna" width={16} height={16} className="w-16 h-16 object-cover rounded-full" />
+      <div className="max-w-7xl mx-auto px-4 py-4 md:py-6">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
+          <div className="min-w-0">
+            <Link href="/" className="flex items-center gap-3 sm:gap-4">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
+                <Image src="/images/Nonna.jpg" alt="Nonna" width={64} height={64} className="w-full h-full object-cover rounded-full" />
               </div>
-              <div className="ml-[80px]">
-                <div className="flex items-center gap-4">
-                  <h1 className="text-5xl lobster-regular">Nonna's Favorite Recipes</h1>
-                </div>
-              </div>
+              <h1 className="text-3xl sm:text-5xl lobster-regular">Nonna's Favorite Recipes</h1>
             </Link>
           </div>
           
-          <div className="flex items-center">
+          <div className="flex flex-shrink-0 items-center">
             <div className="text-sm whitespace-nowrap">
               <Select
                 value={language}

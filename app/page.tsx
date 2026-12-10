@@ -136,14 +136,17 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="md:w-1/2 w-full">
               <span className="text-lg text-gray-600">{t("home.eyebrow")}</span>
-              <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
                 {t("home.title")}
-                <Image src="/images/it.svg" alt="Italian flag" width={32} height={32} />
+                <span className="whitespace-nowrap">
+                  {t("home.italy")}
+                  <Image src="/images/it.svg" alt="Italian flag" width={32} height={32} className="relative top-px inline-block align-baseline ml-2" />
+                </span>
               </h2>
               <p className="text-xl text-gray-900 max-w-2xl mb-8">
                 {t("home.description")}
               </p>
-              <h1 className="text-orange-600 benvenuti mb-4 playwrite-it-moderna">Buon appetito!</h1>
+              <h1 className="text-2xl sm:text-3xl text-orange-600 benvenuti mb-4 playwrite-it-moderna">Buon appetito!</h1>
             </div>
             <div className="md:w-1/2 w-full flex justify-center">
               <img src="/images/italian_family.jpg" alt="Italian Family" />
@@ -303,15 +306,14 @@ export default function HomePage() {
         )}
         <section aria-labelledby="newsletter-heading" className="mt-12">
           <Card className="grid overflow-hidden border-orange-300 bg-orange-500 md:grid-cols-2">
-            <div className="grid gap-6 p-12">
+            <div className="grid min-w-0 grid-cols-1 gap-6 p-6 sm:p-8 lg:p-12">
               <div className="space-y-2">
-                <h2 id="newsletter-heading" className="playwrite-it-moderna flex items-center gap-3 text-5xl font-bold text-black mb-3">
+                <h2 id="newsletter-heading" className="playwrite-it-moderna flex flex-wrap items-center gap-2 sm:gap-3 text-2xl min-[320px]:text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-3">
                   {t("footer.newsletter")}
-                  <Send aria-hidden="true" className="h-10 w-10 flex-shrink-0" />
+                  <Send aria-hidden="true" className="h-7 w-7 min-[320px]:h-8 min-[320px]:w-8 lg:h-10 lg:w-10 flex-shrink-0" />
                 </h2>
                 <p className="text-black text-lg">{t("footer.newsletterDescription")}</p>
               </div>
-              {/* <hr className="border-t border-orange-300" /> */}
               <form
                 action="https://nonnas-favorite-recipes.us6.list-manage.com/subscribe/post?u=ab34b074927fdf20b97be28b5&amp;id=7f2ddad826&amp;f_id=001d5ee0f0"
                 method="post"
@@ -353,11 +355,10 @@ export default function HomePage() {
                   <input type="text" name="b_ab34b074927fdf20b97be28b5_7f2ddad826" tabIndex={-1} autoComplete="off" />
                 </div>
               </form>
-              {/* <hr className="border-t border-orange-300" /> */}
               <div>
                 <p className="text-sm text-black mb-2">{t("footer.mailchimpNotice")}</p>
-                <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block">
-                  <img src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} />
+                <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block max-w-full">
+                  <img src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} className="h-auto max-w-full" />
                 </a>
               </div>
             </div>
