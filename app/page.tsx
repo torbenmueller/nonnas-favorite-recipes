@@ -303,20 +303,21 @@ export default function HomePage() {
         )}
         <section aria-labelledby="newsletter-heading" className="mt-12">
           <Card className="grid overflow-hidden border-orange-300 bg-orange-500 md:grid-cols-2">
-            <div className="grid gap-4 p-6">
+            <div className="grid gap-6 p-12">
               <div className="space-y-2">
-                <h2 id="newsletter-heading" className="playwrite-it-moderna flex items-center gap-3 text-5xl font-bold text-black">
+                <h2 id="newsletter-heading" className="playwrite-it-moderna flex items-center gap-3 text-5xl font-bold text-black mb-3">
                   {t("footer.newsletter")}
                   <Send aria-hidden="true" className="h-10 w-10 flex-shrink-0" />
                 </h2>
-                <p className="text-black text-xl">{t("footer.newsletterDescription")}</p>
+                <p className="text-black text-lg">{t("footer.newsletterDescription")}</p>
               </div>
+              {/* <hr className="border-t border-orange-300" /> */}
               <form
                 action="https://nonnas-favorite-recipes.us6.list-manage.com/subscribe/post?u=ab34b074927fdf20b97be28b5&amp;id=7f2ddad826&amp;f_id=001d5ee0f0"
                 method="post"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="space-y-4"
+                className="flex flex-col gap-3"
               >
                 <label htmlFor="newsletter-email" className="sr-only">{t("footer.emailAddress")}</label>
                 <input
@@ -326,25 +327,39 @@ export default function HomePage() {
                   placeholder={t("footer.emailPlaceholder")}
                   autoComplete="email"
                   required
+                  onInvalid={(event) => {
+                    const input = event.currentTarget
+                    input.setCustomValidity(t(input.validity.valueMissing ? "footer.emailRequired" : "footer.emailInvalid"))
+                  }}
+                  onInput={(event) => event.currentTarget.setCustomValidity("")}
                   className="w-full px-3 py-2 border border-orange-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
                 <label className="flex items-start gap-2 text-black">
-                  <input type="checkbox" required className="mt-1" />
+                  <input
+                    type="checkbox"
+                    required
+                    onInvalid={(event) => event.currentTarget.setCustomValidity(t("footer.consentRequired"))}
+                    onChange={(event) => event.currentTarget.setCustomValidity("")}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-green-600"
+                  />
                   <p className="text-sm">
                     {t("footer.newsletterConsent")}
                   </p>
                 </label>
-                <button type="submit" className="bg-white hover:bg-green-600 text-black hover:text-white transition-colors motion-reduce:transition-none py-2 px-4 rounded-md">
+                <button type="submit" className="w-fit bg-white hover:bg-green-600 text-black hover:text-white transition-colors duration-200 py-2 px-4 rounded-md">
                   {t("footer.subscribe")}
                 </button>
                 <div aria-hidden="true" className="absolute -left-[5000px]">
                   <input type="text" name="b_ab34b074927fdf20b97be28b5_7f2ddad826" tabIndex={-1} autoComplete="off" />
                 </div>
-                <p className="pt-4 text-sm text-black">{t("footer.mailchimpNotice")}</p>
+              </form>
+              {/* <hr className="border-t border-orange-300" /> */}
+              <div>
+                <p className="text-sm text-black mb-2">{t("footer.mailchimpNotice")}</p>
                 <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block">
                   <img src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} />
                 </a>
-              </form>
+              </div>
             </div>
             <div className="relative min-h-56">
               <Image

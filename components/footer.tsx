@@ -29,16 +29,16 @@ export function Footer({ onCategorySelect }: FooterProps) {
   return (
     <footer className="bg-gradient-to-r from-amber-100 to-orange-200 border-t-2 border-orange-300 mt-16">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="flex flex-wrap justify-between gap-8 [&>*]:basis-full md:[&>*]:basis-[calc(50%-1rem)] lg:[&>*]:basis-auto">
           {/* Brand Section */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-r from-orange-600 to-red-600 rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 shrink-0 bg-gradient-to-r from-orange-600 to-red-600 rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-lg">N</span>
               </div>
-              <h3 className="text-xl font-bold text-gray-900">Nonna's Favorite Recipes</h3>
+              <h3 className="whitespace-nowrap text-xl font-bold text-gray-900">Nonna's Favorite Recipes</h3>
             </div>
-            <p className="text-gray-600 text-sm leading-relaxed">
+            <p className="text-gray-600 text-sm leading-relaxed lg:max-w-64">
               {t("footer.description")}
             </p>
             <div className="flex space-x-4">

@@ -109,9 +109,9 @@ p, span {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url("/images/istockphoto-885346190-1024x1024.jpg");
+  background-image: url("/images/preview.jpg");
   background-repeat: repeat;
-  opacity: 0.2;
+  opacity: 0.15;
   pointer-events: none;
 }
 

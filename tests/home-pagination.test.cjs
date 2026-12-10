@@ -86,6 +86,8 @@ function createHome(recipeCount, loading = false) {
       header: nodes.find((node) => node.type === "Header"),
       randomButton: nodes.find((node) => node.type === "Button" && Array.isArray(node.props.children) && node.props.children.includes("home.random")),
       searchInput: nodes.find((node) => node.type === "Input"),
+      newsletterEmail: nodes.find((node) => node.type === "input" && node.props.name === "EMAIL"),
+      newsletterConsent: nodes.find((node) => node.type === "input" && node.props.type === "checkbox"),
       categorySelect: nodes.find((node) => node.type === "Select"),
       pagination: nodes.find((node) => node.type === "Pagination"),
       noResults: nodes.some((node) => node.type === "p" && node.props.children === "home.noResults"),
@@ -102,6 +104,26 @@ function createHome(recipeCount, loading = false) {
     },
   }
 }
+
+test("newsletter validation sets and clears translated messages", () => {
+  const { newsletterEmail, newsletterConsent } = createHome(0).render()
+  let message
+  const input = {
+    validity: { valueMissing: true },
+    setCustomValidity: (value) => { message = value },
+  }
+  newsletterEmail.props.onInvalid({ currentTarget: input })
+  assert.equal(message, "footer.emailRequired")
+  input.validity.valueMissing = false
+  newsletterEmail.props.onInvalid({ currentTarget: input })
+  assert.equal(message, "footer.emailInvalid")
+  newsletterEmail.props.onInput({ currentTarget: input })
+  assert.equal(message, "")
+  newsletterConsent.props.onInvalid({ currentTarget: input })
+  assert.equal(message, "footer.consentRequired")
+  newsletterConsent.props.onChange({ currentTarget: input })
+  assert.equal(message, "")
+})
 
 test("navigating to a recipe immediately shows the recipe loading screen", () => {
   const home = createHome(1)
