@@ -604,7 +604,29 @@ const ingredientUnitLabels: Record<Language, Record<string, string>> = {
   },
 }
 
-export function translateIngredientUnit(unit: string, language: Language) {
+const ingredientUnitPluralLabels: Partial<Record<Language, Record<string, string>>> = {
+  en: {
+    cup: "cups",
+    pinch: "pinches",
+  },
+  de: {
+    cup: "Tassen",
+    pinch: "Prisen",
+  },
+  it: {
+    tsp: "cucchiaini",
+    tbsp: "cucchiai",
+    cup: "tazze",
+    pinch: "pizzichi",
+  },
+}
+
+export function translateIngredientUnit(unit: string, language: Language, amount = 1) {
+  if (amount > 1) {
+    const pluralLabel = ingredientUnitPluralLabels[language]?.[unit]
+    if (pluralLabel) return pluralLabel
+  }
+
   return ingredientUnitLabels[language][unit] ?? unit
 }
 

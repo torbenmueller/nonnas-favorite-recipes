@@ -108,7 +108,7 @@ p, span {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url("/images/preview.jpg");
+  background-image: url("/images/italian_foods.png");
   background-repeat: repeat;
   opacity: 0.15;
   pointer-events: none;

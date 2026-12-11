@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowLeft, Clock, Users, Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
+import { Clock, Users, Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,9 +10,9 @@ import { CardImage } from "@/components/ui/card-image"
 import { Badge } from "@/components/ui/badge"
 import { RecipeLayout, RecipeLoading } from "@/components/recipe-layout"
 import { RecipeForm } from "@/components/recipe-form"
+import { BackNavigation } from "@/components/back-navigation"
 import { getRecipeAuth } from "@/lib/firebase"
 import { getRecipe, getRecipeTranslation, type Recipe, updateRecipe } from "@/lib/recipes"
-import Link from "next/link"
 import { translateIngredientUnit, useLanguage } from "@/lib/i18n"
 import { downloadRecipePdf } from "@/lib/recipe-pdf"
 
@@ -19,6 +20,7 @@ const ADMIN_EMAILS = ["torben.jan.mueller@gmail.com"]
 
 export default function RecipePage() {
   const { language, t } = useLanguage()
+  const router = useRouter()
   const [recipe, setRecipe] = useState<Recipe | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [editing, setEditing] = useState(false)
@@ -65,10 +67,7 @@ export default function RecipePage() {
         <main className="flex flex-1 items-center justify-center px-4 py-8">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">{error ? t("recipe.loadError") : t("recipe.notFound")}</h1>
-            <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {t("recipe.back")}
-            </Link>
+            <BackNavigation onClick={() => router.push("/")}>{t("recipe.back")}</BackNavigation>
           </div>
         </main>
       </RecipeLayout>
@@ -126,7 +125,7 @@ export default function RecipePage() {
         servings: `${servings} ${servings === 1 ? t("recipe.serving") : t("recipe.servings")}`,
         ingredientsHeading: t("recipe.ingredients"),
         ingredients: recipe.ingredients.map((ingredient, index) =>
-          `${content.ingredients[index]?.name ?? ingredient.name}: ${formatAmount(ingredient.amount)} ${translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language)}`
+          `${content.ingredients[index]?.name ?? ingredient.name}: ${formatAmount(ingredient.amount)} ${translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language, ingredient.amount * multiplier)}`
         ),
         instructionsHeading: t("recipe.instructions"),
         instructions: content.instructions,
@@ -145,10 +144,7 @@ export default function RecipePage() {
     <RecipeLayout>
       <main className="w-full max-w-4xl mx-auto flex-1 mb-16 px-4 py-8 print:mb-0">
         <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-          <Link href="/" className="inline-flex items-center gap-2 text-orange-700 underline">
-            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t("recipe.back")}
-          </Link>
+          <BackNavigation onClick={() => router.push("/")}>{t("recipe.back")}</BackNavigation>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="icon" aria-label={t("recipe.print")} title={t("recipe.print")} onClick={() => window.print()}>
               <Printer aria-hidden="true" />
@@ -238,7 +234,7 @@ export default function RecipePage() {
                   <li key={index} className="flex justify-between items-center">
                     <span className="text-gray-700">{content.ingredients[index]?.name ?? ingredient.name}</span>
                     <span className="font-medium">
-                      {formatAmount(ingredient.amount)} {translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language)}
+                      {formatAmount(ingredient.amount)} {translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language, ingredient.amount * multiplier)}
                     </span>
                   </li>
                 ))}

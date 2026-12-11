@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
+import { BackNavigation } from "@/components/back-navigation"
 import { useLanguage } from "@/lib/i18n"
-import { ArrowLeft } from "lucide-react"
 
 export default function ImprintPage() {
   const router = useRouter()
@@ -16,13 +16,10 @@ export default function ImprintPage() {
       <Header />
       <main className="flex-1">
         <div className="max-w-4xl mx-auto px-4 py-8">
-          <button type="button" onClick={() => {
+          <BackNavigation onClick={() => {
             scrollToTopOnNextNavigation()
             router.back()
-          }} className="inline-flex items-center gap-2 text-orange-700 underline">
-            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t("legal.back")}
-          </button>
+          }}>{t("legal.back")}</BackNavigation>
           
           <div className="bg-white rounded-lg shadow-md p-6 mt-6">
             <h1 className="text-3xl font-bold mb-6 text-gray-900">{t("imprint.title")}</h1>
