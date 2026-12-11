@@ -48,40 +48,12 @@ export default function ImprintPage() {
               <p className="mb-4">{t("imprint.externalLinksText")}</p>
 
               <h2 className="font-semibold mb-1">{t("imprint.legalNotice")}</h2>
-              <p>{t("imprint.notice.before")}<a className="link" href="https://www.impressum-generator.de">{t("imprint.notice.generator")}</a>{t("imprint.notice.middle")}<a className="link" href="https://www.impressum-generator.de">impressum-generator.de</a>{t("imprint.notice.and")}<a className="link" href="https://www.anwaltskanzlei-weiss.de">{t("imprint.notice.lawOffice")}</a>{t("imprint.notice.end")}</p>
+              <p>{t("imprint.notice.before")}<a className="link" href="https://www.impressum-generator.de" target="_blank" rel="noopener noreferrer">{t("imprint.notice.generator")}</a>{t("imprint.notice.middle")}<a className="link" href="https://www.impressum-generator.de" target="_blank" rel="noopener noreferrer">impressum-generator.de</a>{t("imprint.notice.and")}<a className="link" href="https://www.anwaltskanzlei-weiss.de" target="_blank" rel="noopener noreferrer">{t("imprint.notice.lawOffice")}</a>{t("imprint.notice.end")}</p>
             </div>
           </div>
         </div>
       </main>
       <Footer onCategorySelect={() => {}} />
     </div>
-  )
-}
-
-// Simple button component since we don't have access to the UI components in this file
-function Button({ 
-  children, 
-  onClick, 
-  className = '',
-  variant = 'default' 
-}: { 
-  children: React.ReactNode, 
-  onClick: () => void, 
-  className?: string,
-  variant?: 'default' | 'outline' 
-}) {
-  const baseStyles = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none'
-  const variants = {
-    default: 'bg-orange-600 text-white hover:bg-orange-700',
-    outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground'
-  }
-  
-  return (
-    <button
-      onClick={onClick}
-      className={`${baseStyles} ${variants[variant]} ${className}`}
-    >
-      {children}
-    </button>
   )
 }

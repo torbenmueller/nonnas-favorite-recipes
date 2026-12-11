@@ -42,19 +42,19 @@ export function Footer({ onCategorySelect }: FooterProps) {
               {t("footer.description")}
             </p>
             <div className="flex space-x-4">
-              <Link href="https://www.facebook.com/profile.php?id=100071947813879" target="_blank" className="text-gray-600 hover:text-orange-600 transition-colors">
+              <Link href="https://www.facebook.com/profile.php?id=100071947813879" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siFacebook.path} /></svg>
                 <span className="sr-only">Facebook</span>
               </Link>
-              <Link href="https://www.instagram.com/steve_vaii73/" target="_blank" className="text-gray-600 hover:text-orange-600 transition-colors">
+              <Link href="https://www.instagram.com/steve_vaii73/" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siInstagram.path} /></svg>
                 <span className="sr-only">Instagram</span>
               </Link>
-              <Link href="https://x.com/TorbenJan" target="_blank" className="text-gray-600 hover:text-orange-600 transition-colors">
+              <Link href="https://x.com/TorbenJan" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siX.path} /></svg>
                 <span className="sr-only">X</span>
               </Link>
-              <Link href="https://www.youtube.com/@torbenjanmuller1485" target="_blank" className="text-gray-600 hover:text-orange-600 transition-colors">
+              <Link href="https://www.youtube.com/@torbenjanmuller1485" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siYoutube.path} /></svg>
                 <span className="sr-only">YouTube</span>
               </Link>
@@ -166,6 +166,11 @@ export function Footer({ onCategorySelect }: FooterProps) {
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900">{t("footer.legal")}</h4>
             <ul className="space-y-2">
+              <li>
+                <Link href="/legal/image-credits" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
+                  {t("footer.imageCredits")}
+                </Link>
+              </li>
               <li>
                 <Link href="/legal/privacy-policy" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
                   {t("footer.privacy")}

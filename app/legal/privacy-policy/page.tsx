@@ -71,31 +71,3 @@ export default function PrivacyPolicyPage() {
     </div>
   )
 }
-
-// Simple button component since we don't have access to the UI components in this file
-function Button({ 
-  children, 
-  onClick, 
-  className = '',
-  variant = 'default' 
-}: { 
-  children: React.ReactNode, 
-  onClick: () => void, 
-  className?: string,
-  variant?: 'default' | 'outline' 
-}) {
-  const baseStyles = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none'
-  const variants = {
-    default: 'bg-orange-600 text-white hover:bg-orange-700',
-    outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground'
-  }
-  
-  return (
-    <button
-      onClick={onClick}
-      className={`${baseStyles} ${variants[variant]} ${className}`}
-    >
-      {children}
-    </button>
-  )
-}
