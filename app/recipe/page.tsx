@@ -7,13 +7,13 @@ import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CardImage } from "@/components/ui/card-image"
-import { Badge } from "@/components/ui/badge"
 import { RecipeLayout, RecipeLoading } from "@/components/recipe-layout"
 import { RecipeForm } from "@/components/recipe-form"
 import { BackNavigation } from "@/components/back-navigation"
+import { RecipeBadges } from "@/components/recipe-badges"
 import { getRecipeAuth } from "@/lib/firebase"
 import { getRecipe, getRecipeTranslation, type Recipe, updateRecipe } from "@/lib/recipes"
-import { translateIngredientUnit, useLanguage } from "@/lib/i18n"
+import { translateDifficulty, translateIngredientUnit, useLanguage } from "@/lib/i18n"
 import { downloadRecipePdf } from "@/lib/recipe-pdf"
 
 const ADMIN_EMAILS = ["torben.jan.mueller@gmail.com"]
@@ -78,32 +78,6 @@ export default function RecipePage() {
   const isAdmin = Boolean(user?.emailVerified && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
   const content = getRecipeTranslation(recipe, language)
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case "Easy":
-        return "bg-emerald-100 text-emerald-800 border-emerald-800"
-      case "Medium":
-        return "bg-amber-100 text-amber-800 border-amber-800"
-      case "Hard":
-        return "bg-red-100 text-red-800 border-red-800"
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-800"
-    }
-  }
-
-  const getDifficultyLabel = (difficulty: string) => {
-    switch (difficulty) {
-      case "Easy":
-        return t("difficulty.easy")
-      case "Medium":
-        return t("difficulty.medium")
-      case "Hard":
-        return t("difficulty.hard")
-      default:
-        return difficulty
-    }
-  }
-
   const formatAmount = (amount: number) => {
     const adjustedAmount = amount * multiplier
     if (adjustedAmount < 1 && adjustedAmount > 0) {
@@ -120,7 +94,7 @@ export default function RecipePage() {
         title: content.title,
         description: content.description,
         category: content.category,
-        difficulty: getDifficultyLabel(recipe.difficulty),
+        difficulty: translateDifficulty(recipe.difficulty, t),
         cookTime: `${recipe.cookTime} ${t("recipe.minutes")}`,
         servings: `${servings} ${servings === 1 ? t("recipe.serving") : t("recipe.servings")}`,
         ingredientsHeading: t("recipe.ingredients"),
@@ -182,10 +156,7 @@ export default function RecipePage() {
         <div className="mb-8 mt-4">
           <CardImage src={recipe.image} alt={recipe.title} className="print:max-w-xs" />
 
-          <div className="flex flex-wrap items-center gap-3 my-4">
-            <Badge variant="outline" className="text-sm border-gray-800 bg-gray-200 text-gray-800">{content.category}</Badge>
-            <Badge variant="outline" className={`text-sm ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
-          </div>
+          <RecipeBadges category={content.category} difficulty={recipe.difficulty} className="my-4" />
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{content.title}</h1>
 

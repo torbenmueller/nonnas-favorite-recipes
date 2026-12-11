@@ -196,6 +196,19 @@ const englishMessages = {
 
 type TranslationKey = keyof typeof englishMessages
 
+export function translateDifficulty(difficulty: string, t: (key: TranslationKey) => string) {
+  switch (difficulty) {
+    case "Easy":
+      return t("difficulty.easy")
+    case "Medium":
+      return t("difficulty.medium")
+    case "Hard":
+      return t("difficulty.hard")
+    default:
+      return difficulty
+  }
+}
+
 const messages: Record<Language, Record<TranslationKey, string>> = {
   en: englishMessages,
   de: {

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Footer } from "@/components/footer"
 import { Header } from '@/components/header'
 import Image from "next/image"
@@ -17,6 +16,7 @@ import { CardImage } from "@/components/ui/card-image"
 import { RecipeLoading } from "@/components/recipe-layout"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
+import { RecipeBadges } from "@/components/recipe-badges"
 import { getRecipeTranslation, getRecipes, type Recipe } from "@/lib/recipes"
 import { useLanguage } from "@/lib/i18n"
 
@@ -80,32 +80,6 @@ export default function HomePage() {
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage)
     recipeGridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-  }
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case "Easy":
-        return "bg-emerald-100 text-emerald-800 border-emerald-800"
-      case "Medium":
-        return "bg-amber-100 text-amber-800 border-amber-800"
-      case "Hard":
-        return "bg-red-100 text-red-800 border-red-800"
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-800"
-    }
-  }
-
-  const getDifficultyLabel = (difficulty: string) => {
-    switch (difficulty) {
-      case "Easy":
-        return t("difficulty.easy")
-      case "Medium":
-        return t("difficulty.medium")
-      case "Hard":
-        return t("difficulty.hard")
-      default:
-        return difficulty
-    }
   }
 
   const getCategoryLabel = (category: string) => {
@@ -225,12 +199,7 @@ export default function HomePage() {
               <CardImage src={recipe.image} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
               </CardHeader>
               <CardContent className="p-4">
-                <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <Badge variant="outline" className="text-sm border-gray-800 bg-gray-200 text-gray-800">
-                  {content.category}
-                  </Badge>
-                  <Badge variant="outline" className={`text-sm ${getDifficultyColor(recipe.difficulty)}`}>{getDifficultyLabel(recipe.difficulty)}</Badge>
-                </div>
+                <RecipeBadges category={content.category} difficulty={recipe.difficulty} className="mb-2" />
               <CardTitle className="text-xl mb-2">{content.title}</CardTitle>
               <p className="text-gray-700 text-sm leading-5 h-[3.75rem] line-clamp-3 mb-4">{content.description}</p>
                 <div className="flex items-center gap-4 text-sm text-gray-500">
