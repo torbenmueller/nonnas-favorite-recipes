@@ -64,23 +64,32 @@ that map continue to display their existing fields. Images can use paths in
 `public` or suitable public image URLs. Images uploaded through the form are
 stored in Firebase Storage. Their download URLs are public; do not upload
 private images.
+
 If an image uploads but saving the recipe fails, the page reports this and
 the unused image may need to be removed in the Storage console. Replacing an
 image uploads a new file, leaving the previous file unused; remove it from
 Storage when appropriate. Deleting a recipe in the console does not
 automatically delete its image.
 
+The recipe form offers Pasta, Risotto, Antipasti, Soups and Desserts, as defined
+in `lib/recipe-categories.ts` and used by the footer links. Selecting a category
+fills its translations automatically. Existing recipes retain their saved
+category and translations until the category is changed, including older custom
+categories.
+
 ## Develop and deploy
 
 ```powershell
 npm install --legacy-peer-deps
 npm run dev
+npm run lint
 npm run build
 npm test
 ```
 
 The peer-dependency flag is needed because the project's existing
 `react-day-picker` and `date-fns` versions have conflicting peer requirements.
+The production build runs ESLint and TypeScript checks and fails on errors.
 After a successful build, upload the **contents** of `out` to the document root
 of the STRATO domain, including the `_next` and `images` directories. Enable
 HTTPS on the domain. The build must have the Firebase environment variables

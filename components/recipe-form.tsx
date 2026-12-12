@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Trash2 } from "lucide-react"
 import { type Recipe, type RecipeTranslation } from "@/lib/recipes"
 import { translateIngredientUnit, useLanguage, type Language } from "@/lib/i18n"
+import { recipeCategories } from "@/lib/recipe-categories"
 import { LanguageFlag } from "@/components/language-flag"
 
 type IngredientInput = { amount: string }
@@ -71,8 +72,9 @@ export function RecipeForm({
   onBusyChange,
   onCancel,
 }: RecipeFormProps) {
-  const { t } = useLanguage()
+  const { language: currentLanguage, t } = useLanguage()
   const [localizedContent, setLocalizedContent] = useState(() => getInitialLocalizedContent(recipe))
+  const [category, setCategory] = useState(recipe?.category ?? "")
   const [cookTime, setCookTime] = useState(recipe ? String(recipe.cookTime) : "")
   const [servings, setServings] = useState(recipe ? String(recipe.servings) : "")
   const [difficulty, setDifficulty] = useState(recipe?.difficulty ?? "Easy")
@@ -113,6 +115,20 @@ export function RecipeForm({
         itemIndex === index ? { ...ingredient, unit } : ingredient))
   }
 
+  const updateCategory = (value: string) => {
+    const selected = recipeCategories.find((item) => item.value === value)
+    if (!selected) {
+      setError(t("form.validationError"))
+      return
+    }
+    setCategory(value)
+    setLocalizedContent((current) => ({
+      en: { ...current.en, category: selected.names.en },
+      de: { ...current.de, category: selected.names.de },
+      it: { ...current.it, category: selected.names.it },
+    }))
+  }
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError("")
@@ -146,7 +162,7 @@ export function RecipeForm({
         translation.instructions.length === 0 ||
         translation.instructions.some((instruction) => !instruction)
     })
-    if (invalidTranslation ||
+    if (!category || invalidTranslation ||
       parsedIngredients.some((ingredient, index) =>
         !ingredients[index].amount.trim() || !Number.isFinite(ingredient.amount) || ingredient.amount < 0) ||
       !cookTime.trim() || !Number.isFinite(Number(cookTime)) || Number(cookTime) < 0 ||
@@ -168,7 +184,7 @@ export function RecipeForm({
     try {
       await onSave({
         title: translations.en.title,
-        category: translations.en.category,
+        category,
         cookTime: Number(cookTime),
         servings: Number(servings),
         difficulty,
@@ -193,6 +209,24 @@ export function RecipeForm({
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <p className="text-sm text-gray-600">{t("form.translationHint")}</p>
+      <div>
+        <Label htmlFor="recipe-category">{t("form.category")}</Label>
+        <select
+          id="recipe-category"
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
+          required
+          value={category}
+          onChange={(event) => updateCategory(event.target.value)}
+        >
+          <option value="" disabled>{t("form.category")}</option>
+          {category && !recipeCategories.some((item) => item.value === category) && (
+            <option value={category} disabled>{category}</option>
+          )}
+          {recipeCategories.map((item) => (
+            <option key={item.value} value={item.value}>{item.names[currentLanguage]}</option>
+          ))}
+        </select>
+      </div>
       {FORM_LANGUAGES.map((language) => {
         const content = localizedContent[language]
         return (
@@ -203,10 +237,6 @@ export function RecipeForm({
             <div>
               <Label htmlFor={`${language}-recipe-title`}>{t("form.title")}</Label>
               <Input id={`${language}-recipe-title`} required maxLength={200} value={content.title} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], title: event.target.value } }))} />
-            </div>
-            <div>
-              <Label htmlFor={`${language}-recipe-category`}>{t("form.category")}</Label>
-              <Input id={`${language}-recipe-category`} required maxLength={100} value={content.category} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], category: event.target.value } }))} />
             </div>
             <div>
               <Label htmlFor={`${language}-recipe-description`}>{t("form.description")}</Label>

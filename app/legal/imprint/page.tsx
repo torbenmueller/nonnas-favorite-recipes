@@ -9,7 +9,7 @@ export default function ImprintPage() {
   return (
     <LegalLayout title={t("imprint.title")}>
       <h2 className="font-semibold mb-1">{t("imprint.responsible")}</h2>
-      <p className="mb-4">Nonna's Favorite Recipes<br/>
+      <p className="mb-4">Nonna&apos;s Favorite Recipes<br/>
       Torben Jan Müller<br/>
       Am Hammershöfchen 23<br/>
       45219 Essen<br/>

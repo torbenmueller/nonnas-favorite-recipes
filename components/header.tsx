@@ -25,7 +25,7 @@ export function Header() {
               <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
                 <Image src="/images/Nonna.jpg" alt="Nonna" width={64} height={64} className="w-full h-full object-cover rounded-full" />
               </div>
-              <h1 className="text-3xl sm:text-5xl lobster-regular">Nonna's Favorite Recipes</h1>
+              <h1 className="text-3xl sm:text-5xl lobster-regular">Nonna&apos;s Favorite Recipes</h1>
             </Link>
           </div>
           

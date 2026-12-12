@@ -203,7 +203,7 @@ const englishMessages = {
     "form.validationError": "Please complete all recipe fields with valid values.",
     "form.chooseImage": "Choose a recipe image.",
     "form.imageError": "Choose a JPEG, PNG, or WebP image no larger than 5 MiB.",
-    "form.translationHint": "Enter the recipe text in all three languages. Amounts, standard units, cooking time, servings, and difficulty are shared; custom units stay unique to each language.",
+    "form.translationHint": "Enter the recipe text in all three languages. Category, amounts, standard units, cooking time, servings, and difficulty are shared; custom units stay unique to each language.",
 } as const
 
 type TranslationKey = keyof typeof englishMessages
@@ -417,7 +417,7 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
     "form.validationError": "Bitte fülle alle Rezeptfelder mit gültigen Werten aus.",
     "form.chooseImage": "Bitte wähle ein Rezeptbild aus.",
     "form.imageError": "Wähle ein JPEG-, PNG- oder WebP-Bild mit maximal 5 MiB.",
-    "form.translationHint": "Gib den Rezepttext in allen drei Sprachen ein. Mengen, Standardeinheiten, Kochzeit, Portionen und Schwierigkeit gelten für alle Sprachen; eigene Einheiten bleiben je Sprache separat.",
+    "form.translationHint": "Gib den Rezepttext in allen drei Sprachen ein. Kategorie, Mengen, Standardeinheiten, Kochzeit, Portionen und Schwierigkeit gelten für alle Sprachen; eigene Einheiten bleiben je Sprache separat.",
   },
   it: {
     "language.label": "Lingua",
@@ -613,7 +613,7 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
     "form.validationError": "Completa tutti i campi della ricetta con valori validi.",
     "form.chooseImage": "Seleziona un'immagine per la ricetta.",
     "form.imageError": "Seleziona un'immagine JPEG, PNG o WebP di massimo 5 MiB.",
-    "form.translationHint": "Inserisci il testo della ricetta in tutte e tre le lingue. Quantità, unità standard, tempo di cottura, porzioni e difficoltà sono condivisi; le unità personalizzate restano specifiche per ogni lingua.",
+    "form.translationHint": "Inserisci il testo della ricetta in tutte e tre le lingue. Categoria, quantità, unità standard, tempo di cottura, porzioni e difficoltà sono condivise; le unità personalizzate restano specifiche per ogni lingua.",
   },
 }
 

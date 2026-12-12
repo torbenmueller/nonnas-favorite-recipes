@@ -14,6 +14,12 @@ const code = typescript.transpileModule(source, {
   },
 }).outputText
 
+const categories = {}
+vm.runInNewContext(typescript.transpileModule(
+  fs.readFileSync(path.join(__dirname, "..", "lib", "recipe-categories.ts"), "utf8"),
+  { compilerOptions: { module: typescript.ModuleKind.CommonJS } },
+).outputText, { exports: categories })
+
 function renderFooter(pathname) {
   const calls = []
   const api = {}
@@ -33,6 +39,7 @@ function renderFooter(pathname) {
       if (id === "date-fns") return { format: () => "2026" }
       if (id === "simple-icons") return icons
       if (id === "@/lib/i18n") return { useLanguage: () => ({ t: (key) => key }) }
+      if (id === "@/lib/recipe-categories") return categories
       if (id === "@/components/scroll-to-top-on-navigation") return {
         scrollToTop: () => calls.push(["scroll"]),
         scrollToTopOnNextNavigation: () => calls.push(["scroll-next"]),

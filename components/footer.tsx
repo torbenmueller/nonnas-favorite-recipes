@@ -5,6 +5,7 @@ import { format } from "date-fns"
 import { siFacebook, siInstagram, siX, siYoutube } from "simple-icons"
 import { scrollToTop, scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
 import { useLanguage } from "@/lib/i18n"
+import { recipeCategories } from "@/lib/recipe-categories"
 
 interface FooterProps {
   onCategorySelect: (category: string) => void
@@ -13,11 +14,7 @@ interface FooterProps {
 const quickLinks = [
   { category: "All", label: "footer.allRecipes" },
   { href: "/recipe/new", label: "footer.addRecipe" },
-  { category: "Pasta", label: "footer.pastaRecipes" },
-  { category: "Risotto", label: "footer.risottoRecipes" },
-  { category: "Antipasti", label: "footer.antipastiRecipes" },
-  { category: "Soups", label: "footer.soups" },
-  { category: "Desserts", label: "footer.desserts" },
+  ...recipeCategories.map(({ value, label }) => ({ category: value, label })),
 ] as const
 
 export function Footer({ onCategorySelect }: FooterProps) {
@@ -46,7 +43,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
               <div className="w-8 h-8 shrink-0 bg-gradient-to-r from-orange-600 to-red-600 rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-lg">N</span>
               </div>
-              <h3 className="whitespace-nowrap text-xl font-bold text-gray-900">Nonna's Favorite Recipes</h3>
+              <h3 className="whitespace-nowrap text-xl font-bold text-gray-900">Nonna&apos;s Favorite Recipes</h3>
             </div>
             <p className="text-gray-600 text-sm leading-relaxed lg:max-w-64">
               {t("footer.description")}
@@ -151,7 +148,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
         {/* Bottom Section */}
         <div className="border-t border-orange-300 mt-8 pt-8">
           <div className="flex flex-col md:flex-row justify-center items-center gap-4">
-            <div className="text-gray-600 text-sm">© {currentYear} Nonna's Favorite Recipes. {t("footer.allRights")}</div>
+            <div className="text-gray-600 text-sm">© {currentYear} Nonna&apos;s Favorite Recipes. {t("footer.allRights")}</div>
           </div>
         </div>
       </div>
