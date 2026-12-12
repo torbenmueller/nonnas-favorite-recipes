@@ -10,6 +10,16 @@ interface FooterProps {
   onCategorySelect: (category: string) => void
 }
 
+const quickLinks = [
+  { category: "All", label: "footer.allRecipes" },
+  { href: "/recipe/new", label: "footer.addRecipe" },
+  { category: "Pasta", label: "footer.pastaRecipes" },
+  { category: "Risotto", label: "footer.risottoRecipes" },
+  { category: "Antipasti", label: "footer.antipastiRecipes" },
+  { category: "Soups", label: "footer.soups" },
+  { category: "Desserts", label: "footer.desserts" },
+] as const
+
 export function Footer({ onCategorySelect }: FooterProps) {
   const { t } = useLanguage()
   const currentYear = format(new Date(), 'yyyy')
@@ -65,75 +75,23 @@ export function Footer({ onCategorySelect }: FooterProps) {
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900">{t("footer.quickLinks")}</h4>
             <ul className="space-y-2">
-              <li>
-                <Link href="/" className="text-gray-600 hover:text-orange-600 transition-colors text-sm" onClick={(e) => {
-                  e.preventDefault()
-                  selectCategory("All")
-                }}>
-                  {t("footer.allRecipes")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/recipe/new" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
-                  {t("footer.addRecipe")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/" className="text-gray-600 hover:text-orange-600 transition-colors text-sm" onClick={(e) => {
-                  e.preventDefault()
-                  selectCategory("Pasta")
-                }}>
-                  {t("footer.pastaRecipes")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/"
-                  className="text-gray-600 hover:text-orange-600 transition-colors text-sm"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    selectCategory("Risotto")
-                  }}
-                >
-                  {t("footer.risottoRecipes")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/"
-                  className="text-gray-600 hover:text-orange-600 transition-colors text-sm"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    selectCategory("Antipasti")
-                  }}
-                >
-                  {t("footer.antipastiRecipes")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/"
-                  className="text-gray-600 hover:text-orange-600 transition-colors text-sm"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    selectCategory("Soups")
-                  }}
-                >
-                  {t("footer.soups")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/"
-                  className="text-gray-600 hover:text-orange-600 transition-colors text-sm"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    selectCategory("Desserts")
-                  }}
-                >
-                  {t("footer.desserts")}
-                </Link>
-              </li>
+              {quickLinks.map((link) => {
+                const category = "category" in link ? link.category : undefined
+                return (
+                  <li key={link.label}>
+                    <Link
+                      href={"href" in link ? link.href : "/"}
+                      className="text-gray-600 hover:text-orange-600 transition-colors text-sm"
+                      onClick={category === undefined ? undefined : (e) => {
+                        e.preventDefault()
+                        selectCategory(category)
+                      }}
+                    >
+                      {t(link.label)}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </div>
 
@@ -188,7 +146,6 @@ export function Footer({ onCategorySelect }: FooterProps) {
               </li>
             </ul>
           </div>
-
         </div>
 
         {/* Bottom Section */}

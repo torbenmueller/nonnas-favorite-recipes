@@ -14,11 +14,11 @@ const code = typescript.transpileModule(source, {
   },
 }).outputText
 
-function createHome(recipeCount, loading = false, servings = 2) {
+function createHome(recipeCount, loading = false, servings = 2, category = null) {
   const recipes = Array.from({ length: recipeCount }, (_, index) => ({
     id: `recipe-${index + 1}`,
     title: `Recipe ${String(index + 1).padStart(2, "0")}`,
-    category: index < 14 ? "Pasta" : "Soup",
+    category: category ?? (index < 14 ? "Pasta" : "Soup"),
     difficulty: "Easy",
     image: "/recipe.jpg",
     cookTime: 10,
@@ -85,6 +85,7 @@ function createHome(recipeCount, loading = false, servings = 2) {
       loadError: nodes.some((node) => node.props.role === "alert" && node.props.children === "home.loadError"),
       button: (label) => nodes.find((node) => node.type === "Button" && (node.props["aria-label"] === label || node.props.children === label)),
       header: nodes.find((node) => node.type === "Header"),
+      footer: nodes.find((node) => node.type === "Footer"),
       randomButton: nodes.find((node) => node.type === "Button" && Array.isArray(node.props.children) && node.props.children.includes("home.random")),
       searchInput: nodes.find((node) => node.type === "Input"),
       newsletterEmail: nodes.find((node) => node.type === "input" && node.props.name === "EMAIL"),
@@ -105,6 +106,14 @@ function createHome(recipeCount, loading = false, servings = 2) {
     },
   }
 }
+
+test("the dessert category selected from the footer shows dessert recipes", () => {
+  const home = createHome(1, false, 2, "Desserts")
+  home.render().footer.props.onCategorySelect("Desserts")
+  const view = home.render()
+  assert.deepEqual(view.cards, ["recipe-1"])
+  assert.equal(view.noResults, false)
+})
 
 test("recipe cards use the correct serving label and translated image descriptions", () => {
   for (const [servings, label] of [[1, "home.serving"], [2, "home.servings"]]) {
