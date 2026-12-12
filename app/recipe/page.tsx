@@ -86,6 +86,11 @@ export default function RecipePage() {
     return Math.round(adjustedAmount * 10) / 10
   }
 
+  const formatIngredientAmount = (amount: number, unit: string) => {
+    const formattedAmount = formatAmount(amount)
+    return `${formattedAmount} ${translateIngredientUnit(unit, language, Number(formattedAmount))}`
+  }
+
   const handleDownload = async () => {
     setDownloading(true)
     setDownloadError(false)
@@ -99,7 +104,7 @@ export default function RecipePage() {
         servings: `${servings} ${servings === 1 ? t("recipe.serving") : t("recipe.servings")}`,
         ingredientsHeading: t("recipe.ingredients"),
         ingredients: recipe.ingredients.map((ingredient, index) =>
-          `${content.ingredients[index]?.name ?? ingredient.name}: ${formatAmount(ingredient.amount)} ${translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language, ingredient.amount * multiplier)}`
+          `${content.ingredients[index]?.name ?? ingredient.name}: ${formatIngredientAmount(ingredient.amount, content.ingredients[index]?.unit ?? ingredient.unit)}`
         ),
         instructionsHeading: t("recipe.instructions"),
         instructions: content.instructions,
@@ -169,7 +174,7 @@ export default function RecipePage() {
             </div>
             <div className="flex items-center gap-2 print:hidden">
               <Users className="h-5 w-5" />
-              <span>{recipe.servings} {t("recipe.servings")}</span>
+              <span>{recipe.servings} {recipe.servings === 1 ? t("recipe.serving") : t("recipe.servings")}</span>
             </div>
           </div>
         </div>
@@ -205,7 +210,7 @@ export default function RecipePage() {
                   <li key={index} className="flex justify-between items-center">
                     <span className="text-gray-700">{content.ingredients[index]?.name ?? ingredient.name}</span>
                     <span className="font-medium">
-                      {formatAmount(ingredient.amount)} {translateIngredientUnit(content.ingredients[index]?.unit ?? ingredient.unit, language, ingredient.amount * multiplier)}
+                      {formatIngredientAmount(ingredient.amount, content.ingredients[index]?.unit ?? ingredient.unit)}
                     </span>
                   </li>
                 ))}

@@ -114,7 +114,7 @@ export default function HomePage() {
                 {t("home.title")}
                 <span className="whitespace-nowrap">
                   {t("home.italy")}
-                  <Image src="/images/it.svg" alt="Italian flag" width={32} height={32} className="relative top-px inline-block align-baseline ml-2" />
+                  <Image src="/images/it.svg" alt={t("home.italianFlag")} width={32} height={32} className="relative top-px inline-block align-baseline ml-2" />
                 </span>
               </h2>
               <p className="text-xl text-gray-900 max-w-2xl mb-8">
@@ -123,7 +123,7 @@ export default function HomePage() {
               <h1 className="text-2xl sm:text-3xl text-orange-600 benvenuti mb-4 playwrite-it-moderna">Buon appetito!</h1>
             </div>
             <div className="md:w-1/2 w-full flex justify-center">
-              <img src="/images/italian_family.jpg" alt="Italian Family" />
+              <img src="/images/italian_family.jpg" alt={t("home.italianFamily")} />
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function HomePage() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="h-4 w-4" />
-                    <span>{recipe.servings} {t("home.servings")}</span>
+                    <span>{recipe.servings} {recipe.servings === 1 ? t("home.serving") : t("home.servings")}</span>
                   </div>
                 </div>
               </CardContent>

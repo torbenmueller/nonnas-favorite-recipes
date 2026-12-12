@@ -79,3 +79,69 @@ test("recipe layout keeps the header and footer through loading, success and fai
     }
   }
 })
+
+test("recipe and PDF use displayed rounded quantities and singular servings", async () => {
+  const recipe = {
+    id: "1",
+    servings: 1,
+    ingredients: [
+      { name: "Flour", amount: 1.01, unit: "cup" },
+      { name: "Salt", amount: 1.96, unit: "pinch" },
+      { name: "Oil", amount: 0.5, unit: "cup" },
+    ],
+    instructions: [],
+  }
+  const state = [recipe, null, false, 1, false, false, false, false]
+  let hook = 0
+  let pdf
+  const api = {}
+  const i18n = {}
+  const components = new Proxy({}, { get: (_target, name) => String(name) })
+  vm.runInNewContext(compile(["lib", "i18n.tsx"]), {
+    exports: i18n,
+    require: (id) => {
+      if (id === "react/jsx-runtime") return {}
+      if (id === "react") return { createContext: () => ({}) }
+      throw new Error(`Unexpected import: ${id}`)
+    },
+  })
+  vm.runInNewContext(compile(["app", "recipe", "page.tsx"]), {
+    exports: api,
+    console,
+    require: (id) => {
+      if (id === "react/jsx-runtime") return {
+        jsx: (type, props, key) => ({ type, props, key }),
+        jsxs: (type, props, key) => ({ type, props, key }),
+      }
+      if (id === "react") return {
+        useState: () => [state[hook++], () => {}],
+        useEffect: () => {},
+      }
+      if (id === "next/navigation") return { useRouter: () => ({ push: () => {} }) }
+      if (id === "@/lib/i18n") return {
+        ...i18n,
+        useLanguage: () => ({ language: "de", t: (key) => key }),
+      }
+      if (id === "@/lib/recipes") return { getRecipeTranslation: (item) => item }
+      if (id === "@/lib/recipe-pdf") return { downloadRecipePdf: async (data) => { pdf = data } }
+      return components
+    },
+  })
+  const nodes = []
+  function walk(node) {
+    if (Array.isArray(node)) node.forEach(walk)
+    else if (node && typeof node === "object" && node.props) {
+      nodes.push(node)
+      walk(node.props.children)
+    }
+  }
+  walk(api.default())
+  for (const text of ["1 Tasse", "2 Prisen", "0.50 Tasse"]) {
+    assert.ok(nodes.some((node) => node.props.children === text), text)
+  }
+  assert.ok(nodes.some((node) => node.type === "span" && Array.isArray(node.props.children) &&
+    node.props.children[0] === 1 && node.props.children[2] === "recipe.serving"))
+  const download = nodes.find((node) => node.type === "Button" && node.props["aria-label"] === "recipe.downloadPdf")
+  await download.props.onClick()
+  assert.deepEqual(Array.from(pdf.ingredients), ["Flour: 1 Tasse", "Salt: 2 Prisen", "Oil: 0.50 Tasse"])
+})

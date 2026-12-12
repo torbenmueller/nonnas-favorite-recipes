@@ -14,7 +14,7 @@ const code = typescript.transpileModule(source, {
   },
 }).outputText
 
-function createHome(recipeCount, loading = false) {
+function createHome(recipeCount, loading = false, servings = 2) {
   const recipes = Array.from({ length: recipeCount }, (_, index) => ({
     id: `recipe-${index + 1}`,
     title: `Recipe ${String(index + 1).padStart(2, "0")}`,
@@ -22,7 +22,7 @@ function createHome(recipeCount, loading = false) {
     difficulty: "Easy",
     image: "/recipe.jpg",
     cookTime: 10,
-    servings: 2,
+    servings,
     description: "Description",
   }))
   const state = ["All", "", loading ? [] : recipes, loading, false, 1]
@@ -76,6 +76,7 @@ function createHome(recipeCount, loading = false) {
     }
     walk(root)
     return {
+      nodes,
       cards: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("recipe-")).map((node) => node.key),
       skeletons: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("skeleton-")),
       loadingStatus: nodes.find((node) => node.props.role === "status" && node.props.children === "home.loading"),
@@ -104,6 +105,16 @@ function createHome(recipeCount, loading = false) {
     },
   }
 }
+
+test("recipe cards use the correct serving label and translated image descriptions", () => {
+  for (const [servings, label] of [[1, "home.serving"], [2, "home.servings"]]) {
+    const { nodes } = createHome(1, false, servings).render()
+    assert.ok(nodes.some((node) => node.type === "span" &&
+      Array.isArray(node.props.children) && node.props.children[0] === servings && node.props.children[2] === label))
+    assert.ok(nodes.some((node) => node.props.src === "/images/it.svg" && node.props.alt === "home.italianFlag"))
+    assert.ok(nodes.some((node) => node.props.src === "/images/italian_family.jpg" && node.props.alt === "home.italianFamily"))
+  }
+})
 
 test("newsletter validation sets and clears translated messages", () => {
   const { newsletterEmail, newsletterConsent } = createHome(0).render()

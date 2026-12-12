@@ -95,6 +95,7 @@ function createPage(savedLanguage, storageFails = false) {
   }
   return {
     render,
+    translateIngredientUnit: language.translateIngredientUnit,
     flushEffects: () => effects.forEach((effect) => effect()),
     pending: () => attributes.has("data-language-pending"),
     saved: () => saved,
@@ -104,6 +105,31 @@ function createPage(savedLanguage, storageFails = false) {
     timeout: () => timeout(),
   }
 }
+
+test("Italian whole units use gender-independent singular and plural forms", () => {
+  const { translateIngredientUnit } = createPage(null)
+  assert.equal(translateIngredientUnit("whole", "it", 1), "pezzo")
+  assert.equal(translateIngredientUnit("whole", "it", 2), "pezzi")
+  assert.equal(translateIngredientUnit("whole", "de", 2), "Stück")
+  assert.equal(translateIngredientUnit("custom unit", "it", 2), "custom unit")
+})
+
+test("serving labels and image descriptions are translated in all languages", () => {
+  for (const [language, serving, servings, flag, family] of [
+    ["en", "serving", "servings", "Italian flag", "Italian family"],
+    ["de", "Portion", "Portionen", "Italienische Flagge", "Italienische Familie"],
+    ["it", "porzione", "porzioni", "Bandiera italiana", "Famiglia italiana"],
+  ]) {
+    const page = createPage(language)
+    page.render()
+    page.flushEffects()
+    const { t } = page.render().props.value
+    assert.equal(t("home.serving"), serving)
+    assert.equal(t("home.servings"), servings)
+    assert.equal(t("home.italianFlag"), flag)
+    assert.equal(t("home.italianFamily"), family)
+  }
+})
 
 test("saved German and Italian are restored before the page is revealed", () => {
   for (const savedLanguage of ["de", "it"]) {
