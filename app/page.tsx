@@ -305,6 +305,7 @@ export default function HomePage() {
                   onInput={(event) => event.currentTarget.setCustomValidity("")}
                   className="form-control-focus form-control-focus-white w-full px-3 py-2 border border-white rounded-md text-sm"
                 />
+                <input type="hidden" name="NEWSLANG" value={language} />
                 <label className="flex items-start gap-2 text-black">
                   <input
                     type="checkbox"
