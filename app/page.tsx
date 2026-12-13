@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useEffect, useRef, useTransition } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Clock, Dices, Search, Send, Users } from "lucide-react"
+import { Dices, Search, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -13,7 +12,7 @@ import { Header } from '@/components/header'
 import Image from "next/image"
 
 import { CardImage } from "@/components/ui/card-image"
-import { RecipeLoading } from "@/components/recipe-layout"
+import { useNavigationLoading } from "@/components/navigation-loading"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RecipeBadges } from "@/components/recipe-badges"
@@ -22,14 +21,13 @@ import { useLanguage } from "@/lib/i18n"
 
 export default function HomePage() {
   const { language, t } = useLanguage()
-  const router = useRouter()
+  const { navigate } = useNavigationLoading()
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [searchQuery, setSearchQuery] = useState("")
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [page, setPage] = useState(1)
-  const [openingRecipe, startOpeningRecipe] = useTransition()
   const recipeGridRef = useRef<HTMLDivElement>(null)
   const itemsPerPage = 12
   const categories = ["All", ...new Set(recipes.map((recipe) => recipe.category))]
@@ -88,17 +86,13 @@ export default function HomePage() {
   }
 
   const openRecipe = (id: Recipe["id"]) => {
-    startOpeningRecipe(() => router.push(`/recipe/?id=${id}`))
+    navigate(`/recipe/?id=${id}`, "recipe")
   }
 
   const handleRandomRecipe = () => {
     if (recipes.length === 0) return
     const randomRecipe = recipes[Math.floor(Math.random() * recipes.length)]
     openRecipe(randomRecipe.id)
-  }
-
-  if (openingRecipe) {
-    return <div className="fixed inset-0 z-50 overflow-y-auto"><RecipeLoading /></div>
   }
 
   return (
@@ -140,7 +134,7 @@ export default function HomePage() {
               placeholder={t("home.search")}
               value={searchQuery}
               onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
-              className="form-control-focus w-full border-gray-500 bg-white pl-10"
+              className="form-control-focus w-full border-gray-500 bg-white pl-10 [&::-webkit-search-cancel-button]:cursor-pointer"
             />
           </div>
           <Select value={selectedCategory} onValueChange={handleCategorySelect}>
@@ -174,16 +168,16 @@ export default function HomePage() {
             <Card key={`skeleton-${index}`} aria-hidden="true" className="overflow-hidden">
               <Skeleton className="aspect-[16/9] w-full rounded-none motion-reduce:animate-none" />
               <CardContent className="p-4">
-                <div className="flex flex-wrap items-center gap-3 mb-2">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
                   <Skeleton className="h-6 w-20 motion-reduce:animate-none" />
                   <Skeleton className="h-6 w-16 motion-reduce:animate-none" />
+                  <Skeleton className="h-5 w-20 motion-reduce:animate-none" />
                 </div>
                 <Skeleton className="h-6 w-3/4 mb-2 motion-reduce:animate-none" />
                 <div className="h-[3.75rem] mb-4 space-y-2">
                   <Skeleton className="h-4 w-full motion-reduce:animate-none" />
                   <Skeleton className="h-4 w-5/6 motion-reduce:animate-none" />
                 </div>
-                <Skeleton className="h-5 w-1/2 motion-reduce:animate-none" />
               </CardContent>
               <CardFooter className="p-4 pt-0">
                 <Skeleton className="h-10 w-full motion-reduce:animate-none" />
@@ -199,19 +193,9 @@ export default function HomePage() {
               <CardImage src={recipe.image} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
               </CardHeader>
               <CardContent className="p-4">
-                <RecipeBadges category={content.category} difficulty={recipe.difficulty} className="mb-2" />
+                <RecipeBadges category={content.category} difficulty={recipe.difficulty} cookTime={recipe.cookTime} className="mb-2" />
               <CardTitle className="text-xl mb-2">{content.title}</CardTitle>
-              <p className="text-gray-700 text-sm leading-5 h-[3.75rem] line-clamp-3 mb-4">{content.description}</p>
-                <div className="flex items-center gap-4 text-sm text-gray-500">
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    <span>{recipe.cookTime} {t("home.minutes")}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4" />
-                    <span>{recipe.servings} {recipe.servings === 1 ? t("home.serving") : t("home.servings")}</span>
-                  </div>
-                </div>
+              <p className="text-gray-700 text-sm leading-5 h-[3.75rem] line-clamp-3">{content.description}</p>
               </CardContent>
               <CardFooter className="p-4 pt-0">
                 <Button asChild className="w-full gradient-button gradient-amber-orange">

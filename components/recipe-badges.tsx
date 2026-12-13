@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge"
 import { translateDifficulty, useLanguage } from "@/lib/i18n"
+import { Clock } from "lucide-react"
 
 function getDifficultyColor(difficulty: string) {
   switch (difficulty) {
@@ -19,22 +20,28 @@ function getDifficultyColor(difficulty: string) {
 export function RecipeBadges({
   category,
   difficulty,
+  cookTime,
   className,
 }: {
   category: string
   difficulty: string
+  cookTime: number
   className: string
 }) {
   const { t } = useLanguage()
 
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-      <Badge variant="outline" className="text-sm border-gray-800 bg-gray-200 text-gray-800">
+    <div className={`flex flex-wrap items-center gap-2 sm:gap-3 ${className}`}>
+      <Badge variant="outline" className="text-xs sm:text-sm border-gray-800 bg-gray-200 text-gray-800">
         {category}
       </Badge>
-      <Badge variant="outline" className={`text-sm ${getDifficultyColor(difficulty)}`}>
+      <Badge variant="outline" className={`text-xs sm:text-sm ${getDifficultyColor(difficulty)}`}>
         {translateDifficulty(difficulty, t)}
       </Badge>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs sm:text-sm text-gray-700">
+        <Clock aria-hidden="true" className="h-4 w-4" />
+        {cookTime} {t("recipe.minutes")}
+      </span>
     </div>
   )
 }

@@ -1,8 +1,10 @@
+import type { MouseEvent } from "react"
 import { Mail, Phone, MapPin } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { format } from "date-fns"
 import { siFacebook, siInstagram, siX, siYoutube } from "simple-icons"
+import { useNavigationLoading } from "@/components/navigation-loading"
 import { scrollToTop, scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
 import { useLanguage } from "@/lib/i18n"
 import { recipeCategories } from "@/lib/recipe-categories"
@@ -22,6 +24,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
   const currentYear = format(new Date(), 'yyyy')
   const pathname = usePathname()
   const router = useRouter()
+  const { navigate } = useNavigationLoading()
 
   const selectCategory = (category: string) => {
     if (pathname === "/") {
@@ -31,6 +34,16 @@ export function Footer({ onCategorySelect }: FooterProps) {
       scrollToTopOnNextNavigation()
       router.push(`/?category=${encodeURIComponent(category)}`, { scroll: false })
     }
+  }
+
+  const openLegalPage = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (
+      event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey || pathname?.replace(/\/+$/, "") === href
+    ) return
+
+    event.preventDefault()
+    navigate(href, "legal")
   }
 
   return (
@@ -122,22 +135,22 @@ export function Footer({ onCategorySelect }: FooterProps) {
             <h4 className="text-lg font-semibold text-gray-900">{t("footer.legal")}</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/legal/image-credits" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
+                <Link href="/legal/image-credits" onClick={(event) => openLegalPage(event, "/legal/image-credits")} className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
                   {t("footer.imageCredits")}
                 </Link>
               </li>
               <li>
-                <Link href="/legal/privacy-policy" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
+                <Link href="/legal/privacy-policy" onClick={(event) => openLegalPage(event, "/legal/privacy-policy")} className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
                   {t("footer.privacy")}
                 </Link>
               </li>
               <li>
-                <Link href="/legal/terms-and-conditions" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
+                <Link href="/legal/terms-and-conditions" onClick={(event) => openLegalPage(event, "/legal/terms-and-conditions")} className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
                   {t("footer.terms")}
                 </Link>
               </li>
               <li>
-                <Link href="/legal/imprint" className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
+                <Link href="/legal/imprint" onClick={(event) => openLegalPage(event, "/legal/imprint")} className="text-gray-600 hover:text-orange-600 transition-colors text-sm">
                   {t("footer.imprint")}
                 </Link>
               </li>

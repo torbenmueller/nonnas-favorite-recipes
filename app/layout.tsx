@@ -3,6 +3,8 @@ import './globals.css'
 import '@fontsource/lobster'
 import '@fontsource-variable/playwrite-it-moderna'
 import { ScrollToTopOnBack } from '@/components/scroll-to-top-on-navigation'
+import { NavigationLoadingBoundary } from '@/components/navigation-loading-boundary'
+import { NavigationLoadingProvider } from '@/components/navigation-loading'
 import { LanguageProvider } from '@/lib/i18n'
 
 export const metadata: Metadata = {
@@ -45,8 +47,10 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <LanguageProvider>
-          <ScrollToTopOnBack />
-          {children}
+          <NavigationLoadingProvider>
+            <ScrollToTopOnBack />
+            <NavigationLoadingBoundary>{children}</NavigationLoadingBoundary>
+          </NavigationLoadingProvider>
         </LanguageProvider>
       </body>
     </html>

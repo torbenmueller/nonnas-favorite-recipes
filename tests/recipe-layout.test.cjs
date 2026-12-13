@@ -16,12 +16,38 @@ function compile(file) {
   }).outputText
 }
 
+test("recipe metadata displays category, difficulty and cooking time together", () => {
+  const api = {}
+  vm.runInNewContext(compile(["components", "recipe-badges.tsx"]), {
+    exports: api,
+    require: (id) => {
+      if (id === "react/jsx-runtime") return {
+        jsx: (type, props) => ({ type, props }),
+        jsxs: (type, props) => ({ type, props }),
+      }
+      if (id === "@/lib/i18n") return {
+        useLanguage: () => ({ t: (key) => key }),
+        translateDifficulty: (difficulty) => `translated ${difficulty}`,
+      }
+      return new Proxy({}, { get: (_target, name) => String(name) })
+    },
+  })
+
+  const metadata = api.RecipeBadges({ category: "Pasta", difficulty: "Easy", cookTime: 30, className: "" })
+  const [category, difficulty, time] = metadata.props.children
+  assert.equal(category.props.children, "Pasta")
+  assert.equal(difficulty.props.children, "translated Easy")
+  assert.equal(time.props.children[1], 30)
+  assert.equal(time.props.children[3], "recipe.minutes")
+})
+
 test("recipe layout keeps the header and footer through loading, success and failure", () => {
   const recipe = { id: "1", servings: 2, ingredients: [], instructions: [] }
   const state = [null, null, false, 1, true, false, false, false]
   let hook = 0
   const api = {}
   const layout = {}
+  const loading = {}
   const components = new Proxy({}, { get: (_target, name) => String(name) })
   const requireModule = (id) => {
       if (id === "react/jsx-runtime") return {
@@ -37,9 +63,11 @@ test("recipe layout keeps the header and footer through loading, success and fai
       if (id === "@/lib/i18n") return { useLanguage: () => ({ language: "en", t: (key) => key }) }
       if (id === "@/lib/recipes") return { getRecipeTranslation: (item) => item }
       if (id === "@/components/recipe-layout") return layout
+      if (id === "@/components/page-loading") return loading
       return components
   }
   vm.runInNewContext(compile(["components", "recipe-layout.tsx"]), { exports: layout, require: requireModule })
+  vm.runInNewContext(compile(["components", "page-loading.tsx"]), { exports: loading, require: requireModule })
   vm.runInNewContext(compile(["app", "recipe", "page.tsx"]), { exports: api, require: requireModule })
 
   for (const scenario of [
@@ -84,6 +112,7 @@ test("recipe and PDF use displayed rounded quantities and singular servings", as
   const recipe = {
     id: "1",
     servings: 1,
+    cookTime: 30,
     ingredients: [
       { name: "Flour", amount: 1.01, unit: "cup" },
       { name: "Salt", amount: 1.96, unit: "pinch" },
@@ -136,6 +165,11 @@ test("recipe and PDF use displayed rounded quantities and singular servings", as
     }
   }
   walk(api.default())
+  const metadataIndex = nodes.findIndex((node) => node.type === "RecipeBadges")
+  const titleIndex = nodes.findIndex((node) => node.type === "h1")
+  assert.ok(metadataIndex >= 0 && metadataIndex < titleIndex)
+  assert.equal(nodes[metadataIndex].props.cookTime, 30)
+  assert.ok(!nodes.some((node) => node.type === "Users"))
   for (const text of ["1 Tasse", "2 Prisen", "0.50 Tasse"]) {
     assert.ok(nodes.some((node) => node.props.children === text), text)
   }

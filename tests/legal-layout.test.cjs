@@ -63,3 +63,34 @@ test("legal pages share their layout and preserve back navigation", () => {
     assert.deepEqual(calls, ["scroll", "back"])
   }
 })
+
+test("legal loading retains the header, footer, and localized status", () => {
+  const loading = {}
+  const jsx = {
+    jsx: (type, props) => ({ type, props }),
+    jsxs: (type, props) => ({ type, props }),
+  }
+  vm.runInNewContext(compile("components", "page-loading.tsx"), {
+    exports: loading,
+    require: (id) => {
+      if (id === "react/jsx-runtime") return jsx
+      if (id === "@/lib/i18n") return { useLanguage: () => ({ t: (key) => key }) }
+      return new Proxy({}, { get: (_target, name) => String(name) })
+    },
+  })
+  const nodes = []
+  function walk(node) {
+    if (Array.isArray(node)) node.forEach(walk)
+    else if (node && typeof node === "object" && node.props) {
+      nodes.push(node)
+      walk(node.props.children)
+    }
+  }
+  walk(loading.PageLoading({ variant: "legal" }))
+  assert.ok(nodes.some((node) => node.type === "Header"))
+  assert.ok(nodes.some((node) => node.type === "Footer"))
+  const status = nodes.find((node) => node.props.role === "status")
+  assert.equal(status.props.children[0], "legal.loading")
+  assert.equal(status.props.children[1].type, "LoaderCircle")
+  assert.match(status.props.children[1].props.className, /motion-reduce:animate-none/)
+})

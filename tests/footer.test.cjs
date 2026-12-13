@@ -34,10 +34,13 @@ function renderFooter(pathname) {
       if (id === "next/link") return { default: "Link" }
       if (id === "next/navigation") return {
         usePathname: () => pathname,
-        useRouter: () => ({ push: (url, options) => calls.push(["push", url, options.scroll]) }),
+        useRouter: () => ({ push: (url, options) => calls.push(["push", url, options?.scroll]) }),
       }
       if (id === "date-fns") return { format: () => "2026" }
       if (id === "simple-icons") return icons
+      if (id === "@/components/navigation-loading") return {
+        useNavigationLoading: () => ({ navigate: (href, page) => calls.push(["navigate", href, page]) }),
+      }
       if (id === "@/lib/i18n") return { useLanguage: () => ({ t: (key) => key }) }
       if (id === "@/lib/recipe-categories") return categories
       if (id === "@/components/scroll-to-top-on-navigation") return {
@@ -47,16 +50,19 @@ function renderFooter(pathname) {
       return new Proxy({}, { get: (_target, name) => String(name) })
     },
   })
-  const nodes = []
-  function walk(node) {
-    if (Array.isArray(node)) node.forEach(walk)
-    else if (node && typeof node === "object" && node.props) {
-      nodes.push(node)
-      walk(node.props.children)
+  function render() {
+    const nodes = []
+    function walk(node) {
+      if (Array.isArray(node)) node.forEach(walk)
+      else if (node && typeof node === "object" && node.props) {
+        nodes.push(node)
+        walk(node.props.children)
+      }
     }
+    walk(api.Footer({ onCategorySelect: (category) => calls.push(["select", category]) }))
+    return { nodes, links: nodes.filter((node) => node.type === "Link") }
   }
-  walk(api.Footer({ onCategorySelect: (category) => calls.push(["select", category]) }))
-  return { calls, links: nodes.filter((node) => node.type === "Link") }
+  return { calls, ...render(), render }
 }
 
 test("quick links preserve order and category navigation on home and other pages", () => {
@@ -86,5 +92,46 @@ test("quick links preserve order and category navigation on home and other pages
         ? [["prevent"], ["select", category], ["scroll"]]
         : [["prevent"], ["scroll-next"], ["push", `/?category=${category}`, false]])
     }
+  }
+})
+
+test("legal links request the shared legal loading screen while navigating", () => {
+  for (const [label, href] of [
+    ["footer.imageCredits", "/legal/image-credits"],
+    ["footer.privacy", "/legal/privacy-policy"],
+    ["footer.terms", "/legal/terms-and-conditions"],
+    ["footer.imprint", "/legal/imprint"],
+  ]) {
+    for (const pathname of ["/", "/recipe", "/legal/other"]) {
+      const footer = renderFooter(pathname)
+      const link = footer.links.find((item) => item.props.children === label)
+      const event = { button: 0, preventDefault: () => footer.calls.push(["prevent"]) }
+      link.props.onClick(event)
+      assert.deepEqual(footer.calls, [["prevent"], ["navigate", href, "legal"]])
+    }
+  }
+})
+
+test("legal links preserve modified clicks and same-page navigation", () => {
+  for (const options of [
+    { button: 1 },
+    { button: 0, ctrlKey: true },
+    { button: 0, metaKey: true },
+    { button: 0, shiftKey: true },
+    { button: 0, altKey: true },
+    { button: 0, defaultPrevented: true },
+  ]) {
+    const footer = renderFooter("/")
+    const link = footer.links.find((item) => item.props.children === "footer.privacy")
+    link.props.onClick({ ...options, preventDefault: () => footer.calls.push(["prevent"]) })
+    assert.deepEqual(footer.calls, [])
+    assert.ok(!footer.render().nodes.some((node) => node.props.role === "status"))
+  }
+  for (const pathname of ["/legal/privacy-policy", "/legal/privacy-policy/"]) {
+    const footer = renderFooter(pathname)
+    const link = footer.links.find((item) => item.props.children === "footer.privacy")
+    link.props.onClick({ button: 0, preventDefault: () => footer.calls.push(["prevent"]) })
+    assert.deepEqual(footer.calls, [])
+    assert.ok(!footer.render().nodes.some((node) => node.props.role === "status"))
   }
 })

@@ -1,13 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Clock, Users, Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
+import { Minus, Plus, ChefHat, Printer, FileDown } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { onAuthStateChanged, type User } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CardImage } from "@/components/ui/card-image"
-import { RecipeLayout, RecipeLoading } from "@/components/recipe-layout"
+import { RecipeLayout } from "@/components/recipe-layout"
+import { PageLoading } from "@/components/page-loading"
 import { RecipeForm } from "@/components/recipe-form"
 import { BackNavigation } from "@/components/back-navigation"
 import { RecipeBadges } from "@/components/recipe-badges"
@@ -58,7 +59,7 @@ export default function RecipePage() {
   }, [])
 
   if (loading) {
-    return <RecipeLoading />
+    return <PageLoading variant="recipe" />
   }
 
   if (error || !recipe) {
@@ -161,22 +162,11 @@ export default function RecipePage() {
         <div className="mb-8 mt-4">
           <CardImage src={recipe.image} alt={recipe.title} className="print:max-w-xs" />
 
-          <RecipeBadges category={content.category} difficulty={recipe.difficulty} className="my-4" />
+          <RecipeBadges category={content.category} difficulty={recipe.difficulty} cookTime={recipe.cookTime} className="my-4" />
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{content.title}</h1>
 
-          <p className="text-lg text-gray-700 mb-6">{content.description}</p>
-
-          <div className="flex items-center gap-6 text-gray-500">
-            <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              <span>{recipe.cookTime} {t("recipe.minutes")}</span>
-            </div>
-            <div className="flex items-center gap-2 print:hidden">
-              <Users className="h-5 w-5" />
-              <span>{recipe.servings} {recipe.servings === 1 ? t("recipe.serving") : t("recipe.servings")}</span>
-            </div>
-          </div>
+          <p className="text-lg text-gray-700">{content.description}</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">

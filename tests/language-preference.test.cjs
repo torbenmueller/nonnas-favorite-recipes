@@ -114,11 +114,11 @@ test("Italian whole units use gender-independent singular and plural forms", () 
   assert.equal(translateIngredientUnit("custom unit", "it", 2), "custom unit")
 })
 
-test("serving labels and image descriptions are translated in all languages", () => {
-  for (const [language, serving, servings, flag, family] of [
-    ["en", "serving", "servings", "Italian flag", "Italian family"],
-    ["de", "Portion", "Portionen", "Italienische Flagge", "Italienische Familie"],
-    ["it", "porzione", "porzioni", "Bandiera italiana", "Famiglia italiana"],
+test("serving labels, image descriptions and legal loading are translated in all languages", () => {
+  for (const [language, serving, servings, flag, family, loading] of [
+    ["en", "serving", "servings", "Italian flag", "Italian family", "Loading page..."],
+    ["de", "Portion", "Portionen", "Italienische Flagge", "Italienische Familie", "Seite wird geladen..."],
+    ["it", "porzione", "porzioni", "Bandiera italiana", "Famiglia italiana", "Caricamento della pagina..."],
   ]) {
     const page = createPage(language)
     page.render()
@@ -128,6 +128,7 @@ test("serving labels and image descriptions are translated in all languages", ()
     assert.equal(t("home.servings"), servings)
     assert.equal(t("home.italianFlag"), flag)
     assert.equal(t("home.italianFamily"), family)
+    assert.equal(t("legal.loading"), loading)
   }
 })
 
