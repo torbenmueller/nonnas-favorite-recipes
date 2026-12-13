@@ -140,11 +140,11 @@ export default function HomePage() {
               placeholder={t("home.search")}
               value={searchQuery}
               onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
-              className="w-full bg-white pl-10"
+              className="form-control-focus w-full border-gray-500 bg-white pl-10"
             />
           </div>
           <Select value={selectedCategory} onValueChange={handleCategorySelect}>
-            <SelectTrigger aria-label={t("home.category.filter")} className="w-full bg-white sm:w-56">
+            <SelectTrigger aria-label={t("home.category.filter")} className="form-control-focus w-full border-gray-500 bg-white sm:w-56">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -174,7 +174,7 @@ export default function HomePage() {
             <Card key={`skeleton-${index}`} aria-hidden="true" className="overflow-hidden">
               <Skeleton className="aspect-[16/9] w-full rounded-none motion-reduce:animate-none" />
               <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
                   <Skeleton className="h-6 w-20 motion-reduce:animate-none" />
                   <Skeleton className="h-6 w-16 motion-reduce:animate-none" />
                 </div>
@@ -303,7 +303,7 @@ export default function HomePage() {
                     input.setCustomValidity(t(input.validity.valueMissing ? "footer.emailRequired" : "footer.emailInvalid"))
                   }}
                   onInput={(event) => event.currentTarget.setCustomValidity("")}
-                  className="w-full px-3 py-2 border border-orange-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="form-control-focus form-control-focus-white w-full px-3 py-2 border border-white rounded-md text-sm"
                 />
                 <label className="flex items-start gap-2 text-black">
                   <input

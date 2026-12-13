@@ -39,7 +39,7 @@ export function Header() {
               >
                 <SelectTrigger
                   aria-label={t("language.label")}
-                  className="w-auto border-white/40 bg-white text-gray-900"
+                  className="form-control-focus form-control-focus-white w-auto border-white/40 bg-white text-gray-900"
                 >
                   <SelectValue>
                     <span className="flex items-center gap-2">

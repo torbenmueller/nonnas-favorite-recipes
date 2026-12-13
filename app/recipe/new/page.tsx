@@ -104,8 +104,8 @@ export default function NewRecipePage() {
         {authLoading ? <p role="status">{t("new.checking")}</p> : !user ? (
           <form onSubmit={handleSignIn} className="space-y-4">
             <p>{t("new.signInPrompt")}</p>
-            <div><Label htmlFor="email">{t("new.email")}</Label><Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-            <div><Label htmlFor="password">{t("new.password")}</Label><Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+            <div><Label htmlFor="email">{t("new.email")}</Label><Input className="form-control-focus" id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div><Label htmlFor="password">{t("new.password")}</Label><Input className="form-control-focus" id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
             <Button disabled={busy} type="submit">{busy ? t("new.signingIn") : t("new.signIn")}</Button>
           </form>
         ) : (

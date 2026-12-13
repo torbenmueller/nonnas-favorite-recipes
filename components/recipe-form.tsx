@@ -213,7 +213,7 @@ export function RecipeForm({
         <Label htmlFor="recipe-category">{t("form.category")}</Label>
         <select
           id="recipe-category"
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
+          className="form-control-focus flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
           required
           value={category}
           onChange={(event) => updateCategory(event.target.value)}
@@ -236,21 +236,22 @@ export function RecipeForm({
             </legend>
             <div>
               <Label htmlFor={`${language}-recipe-title`}>{t("form.title")}</Label>
-              <Input id={`${language}-recipe-title`} required maxLength={200} value={content.title} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], title: event.target.value } }))} />
+              <Input className="form-control-focus" id={`${language}-recipe-title`} required maxLength={200} value={content.title} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], title: event.target.value } }))} />
             </div>
             <div>
               <Label htmlFor={`${language}-recipe-description`}>{t("form.description")}</Label>
-              <Textarea id={`${language}-recipe-description`} required maxLength={2000} value={content.description} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], description: event.target.value } }))} />
+              <Textarea className="form-control-focus" id={`${language}-recipe-description`} required maxLength={2000} value={content.description} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], description: event.target.value } }))} />
             </div>
             <div>
               <Label htmlFor={`${language}-recipe-tip`}>{t("form.tip")}</Label>
-              <Textarea id={`${language}-recipe-tip`} required maxLength={1000} value={content.tip} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], tip: event.target.value } }))} />
+              <Textarea className="form-control-focus" id={`${language}-recipe-tip`} required maxLength={1000} value={content.tip} onChange={(event) => setLocalizedContent((current) => ({ ...current, [language]: { ...current[language], tip: event.target.value } }))} />
             </div>
             <fieldset className="space-y-3">
               <legend className="font-medium">{t("form.ingredients")}</legend>
               {content.ingredients.map((ingredient, index) => (
                 <div key={index} className="grid gap-2 sm:grid-cols-[minmax(0,1.3fr)_7rem_minmax(0,1.2fr)_auto] items-center">
                   <Input
+                    className="form-control-focus"
                     aria-label={`${LANGUAGE_NAMES[language]} ${t("form.ingredients")} ${index + 1} ${t("form.ingredientName")}`}
                     placeholder={t("form.ingredientName")}
                     required
@@ -258,6 +259,7 @@ export function RecipeForm({
                     onChange={(event) => updateLocalizedIngredient(language, index, { name: event.target.value })}
                   />
                   <Input
+                    className="form-control-focus"
                     aria-label={`${LANGUAGE_NAMES[language]} ${t("form.amount")} ${index + 1}`}
                     placeholder={t("form.amount")}
                     type="number"
@@ -271,7 +273,7 @@ export function RecipeForm({
                   <div className="space-y-2">
                     <select
                       aria-label={`${LANGUAGE_NAMES[language]} ${t("form.ingredients")} ${index + 1} ${t("form.unit")}`}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
+                      className="form-control-focus flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
                       value={ingredient.unit}
                       onChange={(event) => updateIngredientUnit(language, index, event.target.value)}
                     >
@@ -281,6 +283,7 @@ export function RecipeForm({
                     </select>
                     {ingredient.unit === "custom" && (
                       <Input
+                        className="form-control-focus"
                         aria-label={`${LANGUAGE_NAMES[language]} ${t("form.ingredients")} ${index + 1} ${t("form.customUnit")}`}
                         placeholder={t("form.customUnit")}
                         required
@@ -320,6 +323,7 @@ export function RecipeForm({
               {content.instructions.map((instruction, index) => (
                 <div key={index} className="flex gap-2">
                   <Textarea
+                    className="form-control-focus"
                     aria-label={`${LANGUAGE_NAMES[language]} ${t("form.instructions")} ${index + 1}`}
                     required
                     value={instruction}
@@ -366,15 +370,15 @@ export function RecipeForm({
       })}
       <div>
         <Label htmlFor="recipe-cook-time">{t("form.cookingTime")}</Label>
-        <Input id="recipe-cook-time" type="number" min="0" step="1" required value={cookTime} onChange={(event) => setCookTime(event.target.value)} />
+        <Input className="form-control-focus" id="recipe-cook-time" type="number" min="0" step="1" required value={cookTime} onChange={(event) => setCookTime(event.target.value)} />
       </div>
       <div>
         <Label htmlFor="recipe-servings">{t("form.servings")}</Label>
-        <Input id="recipe-servings" type="number" min="1" step="1" required value={servings} onChange={(event) => setServings(event.target.value)} />
+        <Input className="form-control-focus" id="recipe-servings" type="number" min="1" step="1" required value={servings} onChange={(event) => setServings(event.target.value)} />
       </div>
       <div>
         <Label htmlFor="recipe-difficulty">{t("form.difficulty")}</Label>
-        <select id="recipe-difficulty" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+        <select id="recipe-difficulty" className="form-control-focus flex h-10 w-full rounded-md border border-input bg-background px-3 py-2" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
           <option value="Easy">{t("difficulty.easy")}</option><option value="Medium">{t("difficulty.medium")}</option><option value="Hard">{t("difficulty.hard")}</option>
         </select>
       </div>
@@ -382,7 +386,7 @@ export function RecipeForm({
         <Label htmlFor="recipe-image">
           {imageRequired ? t("form.image") : t("form.replaceImage")}
         </Label>
-        <Input id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp" required={imageRequired} onChange={(event) => setImage(event.target.files?.[0] ?? null)} />
+        <Input className="form-control-focus" id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp" required={imageRequired} onChange={(event) => setImage(event.target.files?.[0] ?? null)} />
       </div>
       <div className="flex gap-3">
         <Button type="submit" disabled={busy}>{busy ? savingLabel : submitLabel}</Button>

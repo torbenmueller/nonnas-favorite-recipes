@@ -124,6 +124,19 @@ p, span {
   }
 }
 
+.form-control-focus {
+  @apply transition-[border-color,box-shadow] motion-reduce:transition-none;
+}
+
+/* Override the shared controls' focus utilities only where this class is applied. */
+.form-control-focus.form-control-focus:focus {
+  @apply border-amber-700 outline-none ring-2 ring-amber-600/30 ring-offset-0;
+}
+
+.form-control-focus.form-control-focus-white:focus {
+  @apply ring-white/50;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
