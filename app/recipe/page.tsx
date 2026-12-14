@@ -126,13 +126,13 @@ export default function RecipePage() {
         <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
           <BackNavigation onClick={() => router.push("/")}>{t("recipe.back")}</BackNavigation>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="icon" aria-label={t("recipe.print")} title={t("recipe.print")} onClick={() => window.print()}>
+            <Button className="border-gray-500" type="button" variant="outline" size="icon" aria-label={t("recipe.print")} title={t("recipe.print")} onClick={() => window.print()}>
               <Printer aria-hidden="true" />
             </Button>
-            <Button type="button" variant="outline" size="icon" aria-label={t("recipe.downloadPdf")} title={t("recipe.downloadPdf")} disabled={downloading} onClick={handleDownload}>
+            <Button className="border-gray-500" type="button" variant="outline" size="icon" aria-label={t("recipe.downloadPdf")} title={t("recipe.downloadPdf")} disabled={downloading} onClick={handleDownload}>
               <FileDown aria-hidden="true" />
             </Button>
-            {isAdmin && !editing && <Button type="button" variant="outline" onClick={() => setEditing(true)}>{t("recipe.edit")}</Button>}
+            {isAdmin && !editing && <Button className="border-gray-500" type="button" variant="outline" onClick={() => setEditing(true)}>{t("recipe.edit")}</Button>}
           </div>
           {downloadError && <p role="alert" className="mt-4 text-sm text-red-700 print:hidden">{t("recipe.downloadError")}</p>}
         </div>

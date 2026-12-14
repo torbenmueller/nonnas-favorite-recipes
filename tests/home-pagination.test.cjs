@@ -50,7 +50,7 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
         useEffect: () => {},
         useRef: () => ({ current: { scrollIntoView: () => { scrolls++ } } }),
       }
-      if (id === "next/link" || id === "next/image") return { default: id }
+      if (id === "next/link" || id === "next/image") return { __esModule: true, default: id }
       if (id === "@/components/navigation-loading") return {
         useNavigationLoading: () => ({ navigate: (href, page) => { destination = href; loadingPage = page } }),
       }

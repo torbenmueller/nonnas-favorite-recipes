@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import '@fontsource/lobster'
+import '@fontsource/lobster/index.css'
 import '@fontsource-variable/playwrite-it-moderna'
 import { ScrollToTopOnBack } from '@/components/scroll-to-top-on-navigation'
 import { NavigationLoadingBoundary } from '@/components/navigation-loading-boundary'

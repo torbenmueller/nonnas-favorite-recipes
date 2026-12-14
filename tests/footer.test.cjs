@@ -30,13 +30,13 @@ function renderFooter(pathname) {
         jsx: (type, props, key) => ({ type, props, key }),
         jsxs: (type, props, key) => ({ type, props, key }),
       }
-      if (id === "next/link") return { default: "Link" }
+      if (id === "next/link") return { __esModule: true, default: "Link" }
       if (id === "next/navigation") return {
         usePathname: () => pathname,
         useRouter: () => ({ push: (url, options) => calls.push(["push", url, options?.scroll]) }),
       }
       if (id === "date-fns") return { format: () => "2026" }
-      if (id.startsWith("simple-icons/icons/")) return { default: { src: `/${id.split("/").pop()}` } }
+      if (id.startsWith("simple-icons/icons/")) return { __esModule: true, default: { src: `/${id.split("/").pop()}` } }
       if (id === "@/components/navigation-loading") return {
         useNavigationLoading: () => ({ navigate: (href, page) => calls.push(["navigate", href, page]) }),
       }

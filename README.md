@@ -87,8 +87,8 @@ npm run build
 npm test
 ```
 
-The peer-dependency flag is needed because the project's existing
-`react-day-picker` and `date-fns` versions have conflicting peer requirements.
+The peer-dependency flag preserves the lockfile's legacy peer-dependency
+resolution; some optional dependencies have conflicting peer requirements.
 The production build runs ESLint and TypeScript checks and fails on errors.
 After a successful build, upload the **contents** of `out` to the document root
 of the STRATO domain, including the `_next` and `images` directories. Enable
