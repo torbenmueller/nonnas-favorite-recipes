@@ -1,9 +1,13 @@
 import type { MouseEvent } from "react"
 import { Mail, Phone, MapPin } from "lucide-react"
 import Link from "next/link"
+import type { StaticImageData } from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { format } from "date-fns"
-import { siFacebook, siInstagram, siX, siYoutube } from "simple-icons"
+import facebookIcon from "simple-icons/icons/facebook.svg"
+import instagramIcon from "simple-icons/icons/instagram.svg"
+import xIcon from "simple-icons/icons/x.svg"
+import youtubeIcon from "simple-icons/icons/youtube.svg"
 import { useNavigationLoading } from "@/components/navigation-loading"
 import { scrollToTop, scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
 import { useLanguage } from "@/lib/i18n"
@@ -18,6 +22,11 @@ const quickLinks = [
   { href: "/recipe/new", label: "footer.addRecipe" },
   ...recipeCategories.map(({ value, label }) => ({ category: value, label })),
 ] as const
+
+function SocialIcon({ image }: { image: StaticImageData }) {
+  const mask = `url("${image.src}") center / contain no-repeat`
+  return <span aria-hidden="true" className="block h-5 w-5 bg-current" style={{ mask, WebkitMask: mask }} />
+}
 
 export function Footer({ onCategorySelect }: FooterProps) {
   const { t } = useLanguage()
@@ -63,19 +72,19 @@ export function Footer({ onCategorySelect }: FooterProps) {
             </p>
             <div className="flex space-x-4">
               <Link href="https://www.facebook.com/profile.php?id=100071947813879" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siFacebook.path} /></svg>
+                <SocialIcon image={facebookIcon} />
                 <span className="sr-only">Facebook</span>
               </Link>
               <Link href="https://www.instagram.com/steve_vaii73/" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siInstagram.path} /></svg>
+                <SocialIcon image={instagramIcon} />
                 <span className="sr-only">Instagram</span>
               </Link>
               <Link href="https://x.com/TorbenJan" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siX.path} /></svg>
+                <SocialIcon image={xIcon} />
                 <span className="sr-only">X</span>
               </Link>
               <Link href="https://www.youtube.com/@torbenjanmuller1485" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-orange-600 transition-colors">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siYoutube.path} /></svg>
+                <SocialIcon image={youtubeIcon} />
                 <span className="sr-only">YouTube</span>
               </Link>
             </div>

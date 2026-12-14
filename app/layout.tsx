@@ -5,6 +5,7 @@ import '@fontsource-variable/playwrite-it-moderna'
 import { ScrollToTopOnBack } from '@/components/scroll-to-top-on-navigation'
 import { NavigationLoadingBoundary } from '@/components/navigation-loading-boundary'
 import { NavigationLoadingProvider } from '@/components/navigation-loading'
+import { PageShell } from '@/components/page-shell'
 import { LanguageProvider } from '@/lib/i18n'
 
 export const metadata: Metadata = {
@@ -49,7 +50,9 @@ export default function RootLayout({
         <LanguageProvider>
           <NavigationLoadingProvider>
             <ScrollToTopOnBack />
-            <NavigationLoadingBoundary>{children}</NavigationLoadingBoundary>
+            <PageShell>
+              <NavigationLoadingBoundary>{children}</NavigationLoadingBoundary>
+            </PageShell>
           </NavigationLoadingProvider>
         </LanguageProvider>
       </body>

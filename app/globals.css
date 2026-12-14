@@ -12,7 +12,7 @@
   --color-red-700: #b91c1c;
 }
 
-html {
+[data-page-scroll] {
   scrollbar-gutter: stable;
 }
 

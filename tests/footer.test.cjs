@@ -23,7 +23,6 @@ vm.runInNewContext(typescript.transpileModule(
 function renderFooter(pathname) {
   const calls = []
   const api = {}
-  const icons = new Proxy({}, { get: () => ({ path: "" }) })
   vm.runInNewContext(code, {
     exports: api,
     require: (id) => {
@@ -37,7 +36,7 @@ function renderFooter(pathname) {
         useRouter: () => ({ push: (url, options) => calls.push(["push", url, options?.scroll]) }),
       }
       if (id === "date-fns") return { format: () => "2026" }
-      if (id === "simple-icons") return icons
+      if (id.startsWith("simple-icons/icons/")) return { default: { src: `/${id.split("/").pop()}` } }
       if (id === "@/components/navigation-loading") return {
         useNavigationLoading: () => ({ navigate: (href, page) => calls.push(["navigate", href, page]) }),
       }
@@ -64,6 +63,20 @@ function renderFooter(pathname) {
   }
   return { calls, ...render(), render }
 }
+
+test("social links use their individual icons and retain accessible labels", () => {
+  const { links } = renderFooter("/")
+  for (const [label, filename] of [["Facebook", "facebook.svg"], ["Instagram", "instagram.svg"], ["X", "x.svg"], ["YouTube", "youtube.svg"]]) {
+    const link = links.find((item) => Array.isArray(item.props.children) && item.props.children[1]?.props.children === label)
+    assert.ok(link)
+    assert.equal(link.props.target, "_blank")
+    assert.match(link.props.className, /hover:text-orange-600/)
+    const icon = link.props.children[0].type(link.props.children[0].props)
+    assert.equal(icon.props["aria-hidden"], "true")
+    assert.match(icon.props.style.mask, new RegExp(filename.replace(".", "\\.")))
+    assert.equal(icon.props.style.WebkitMask, icon.props.style.mask)
+  }
+})
 
 test("quick links preserve order and category navigation on home and other pages", () => {
   const expected = [

@@ -10,7 +10,10 @@ export function scrollToTopOnNextNavigation() {
 }
 
 export function scrollToTop() {
-  window.scrollTo({
+  const scrollArea = document.querySelector<HTMLElement>("[data-page-scroll]")
+  if (!scrollArea) throw new Error("Page scroll area not found")
+
+  scrollArea.scrollTo({
     top: 0,
     behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
   })

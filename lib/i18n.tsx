@@ -11,6 +11,7 @@ function isLanguage(value: string): value is Language {
 
 const englishMessages = {
     "language.label": "Language",
+    "layout.content": "Page content",
     "home.search": "Search recipes...",
     "home.random": "Random Recipe",
     "home.eyebrow": "Authentic Italian Recipes",
@@ -226,6 +227,7 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
   en: englishMessages,
   de: {
     "language.label": "Sprache",
+    "layout.content": "Seiteninhalt",
     "home.search": "Rezepte suchen...",
     "home.random": "Zufallsrezept",
     "home.eyebrow": "Authentische italienische Rezepte",
@@ -423,6 +425,7 @@ const messages: Record<Language, Record<TranslationKey, string>> = {
   },
   it: {
     "language.label": "Lingua",
+    "layout.content": "Contenuto della pagina",
     "home.search": "Cerca ricette...",
     "home.random": "Ricetta casuale",
     "home.eyebrow": "Ricette italiane autentiche",

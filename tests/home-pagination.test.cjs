@@ -80,11 +80,11 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
       nodes,
       cards: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("recipe-")).map((node) => node.key),
       skeletons: nodes.filter((node) => node.type === "Card" && String(node.key).startsWith("skeleton-")),
+      controlSkeletons: nodes.filter((node) => node.type === "Skeleton" && node.props["aria-hidden"] === "true"),
       loadingStatus: nodes.find((node) => node.props.role === "status" && node.props.children === "home.loading"),
       recipeLink: nodes.find((node) => node.type === "next/link" && String(node.props.href).startsWith("/recipe/?id=")),
       loadError: nodes.some((node) => node.props.role === "alert" && node.props.children === "home.loadError"),
       button: (label) => nodes.find((node) => node.type === "Button" && (node.props["aria-label"] === label || node.props.children === label)),
-      header: nodes.find((node) => node.type === "Header"),
       footer: nodes.find((node) => node.type === "Footer"),
       randomButton: nodes.find((node) => node.type === "Button" && Array.isArray(node.props.children) && node.props.children.includes("home.random")),
       searchInput: nodes.find((node) => node.type === "Input"),
@@ -192,6 +192,26 @@ test("recipe card placeholders are replaced by results or an error after loading
     assert.equal(view.cards.length, failed ? 0 : 3)
     assert.equal(view.loadError, failed)
     assert.equal(view.noResults, false)
+  }
+})
+
+test("search, category, and random controls show placeholders until recipes finish loading", () => {
+  for (const [recipeCount, failed] of [[3, false], [0, false], [3, true]]) {
+    const home = createHome(recipeCount, true)
+    let view = home.render()
+    assert.equal(view.controlSkeletons.length, 3)
+    assert.ok(view.controlSkeletons.every((skeleton) => /motion-reduce:animate-none/.test(skeleton.props.className)))
+    assert.equal(view.searchInput, undefined)
+    assert.equal(view.categorySelect, undefined)
+    assert.equal(view.randomButton, undefined)
+
+    home.finishLoading(failed)
+    view = home.render()
+    assert.equal(view.controlSkeletons.length, 0)
+    assert.ok(view.searchInput)
+    assert.ok(view.categorySelect)
+    assert.equal(Boolean(view.randomButton), recipeCount > 0 && !failed)
+    assert.equal(view.loadError, failed)
   }
 })
 

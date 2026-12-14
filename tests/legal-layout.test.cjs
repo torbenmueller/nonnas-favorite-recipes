@@ -52,7 +52,6 @@ test("legal pages share their layout and preserve back navigation", () => {
       }
     }
     walk(api.default())
-    assert.equal(nodes.filter((node) => node.type === "Header").length, 1)
     assert.equal(nodes.filter((node) => node.type === "Footer").length, 1)
     assert.ok(nodes.some((node) => node.type === "h1" && node.props.children === title))
     assert.ok(nodes.some((node) => node.type === "h2" && node.props.children === content))
@@ -64,7 +63,7 @@ test("legal pages share their layout and preserve back navigation", () => {
   }
 })
 
-test("legal loading retains the header, footer, and localized status", () => {
+test("legal loading retains the footer and localized status", () => {
   const loading = {}
   const jsx = {
     jsx: (type, props) => ({ type, props }),
@@ -87,7 +86,6 @@ test("legal loading retains the header, footer, and localized status", () => {
     }
   }
   walk(loading.PageLoading({ variant: "legal" }))
-  assert.ok(nodes.some((node) => node.type === "Header"))
   assert.ok(nodes.some((node) => node.type === "Footer"))
   const status = nodes.find((node) => node.props.role === "status")
   assert.equal(status.props.children[0], "legal.loading")

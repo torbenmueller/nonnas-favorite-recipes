@@ -2,7 +2,6 @@
 
 import { LoaderCircle } from "lucide-react"
 import { Footer } from "@/components/footer"
-import { Header } from "@/components/header"
 import type { LoadingPage } from "@/components/navigation-loading"
 import { RecipeLayout } from "@/components/recipe-layout"
 import { useLanguage } from "@/lib/i18n"
@@ -23,8 +22,7 @@ export function PageLoading({ variant }: { variant: LoadingPage }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-red-50 to-green-50">
-      <Header />
+    <div className="min-h-full flex flex-col bg-gradient-to-b from-red-50 to-green-50">
       {status}
       <div className="[&>footer]:mt-0"><Footer onCategorySelect={() => {}} /></div>
     </div>

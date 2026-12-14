@@ -41,7 +41,7 @@ test("recipe metadata displays category, difficulty and cooking time together", 
   assert.equal(time.props.children[3], "recipe.minutes")
 })
 
-test("recipe layout keeps the header and footer through loading, success and failure", () => {
+test("recipe layout keeps the footer through loading, success and failure", () => {
   const recipe = { id: "1", servings: 2, ingredients: [], instructions: [] }
   const state = [null, null, false, 1, true, false, false, false]
   let hook = 0
@@ -92,7 +92,6 @@ test("recipe layout keeps the header and footer through loading, success and fai
       }
     }
     walk(page)
-    assert.equal(nodes.filter((node) => node.type === "Header").length, 1)
     assert.equal(nodes.filter((node) => node.type === "Footer").length, 1)
     assert.equal(nodes.filter((node) => node.type === "main").length, 1)
     if (scenario.loading) {

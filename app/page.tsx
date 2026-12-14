@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Footer } from "@/components/footer"
-import { Header } from '@/components/header'
 import Image from "next/image"
 
 import { CardImage } from "@/components/ui/card-image"
@@ -96,9 +95,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <Header />
-
+    <div className="min-h-full bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
       <div className="bg-image border-b-2 border-orange-300">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
@@ -108,7 +105,7 @@ export default function HomePage() {
                 {t("home.title")}
                 <span className="whitespace-nowrap">
                   {t("home.italy")}
-                  <Image src="/images/it.svg" alt={t("home.italianFlag")} width={32} height={32} className="relative top-px inline-block align-baseline ml-2" />
+                  <Image src="/images/it.svg" alt={t("home.italianFlag")} width={32} height={24} className="relative top-px inline-block align-baseline ml-2" />
                 </span>
               </h2>
               <p className="text-xl text-gray-900 max-w-2xl mb-8">
@@ -125,39 +122,49 @@ export default function HomePage() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
-            <label htmlFor="recipe-search" className="sr-only">{t("home.search")}</label>
-            <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              id="recipe-search"
-              type="search"
-              placeholder={t("home.search")}
-              value={searchQuery}
-              onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
-              className="form-control-focus w-full border-gray-500 bg-white pl-10 [&::-webkit-search-cancel-button]:cursor-pointer"
-            />
-          </div>
-          <Select value={selectedCategory} onValueChange={handleCategorySelect}>
-            <SelectTrigger aria-label={t("home.category.filter")} className="form-control-focus w-full border-gray-500 bg-white sm:w-56">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {recipes.length > 0 && (
-            <Button
-              type="button"
-              onClick={handleRandomRecipe}
-              className="bg-green-600 text-white hover:bg-green-700 [&_svg]:size-6"
-            >
-              <Dices className="mr-2" />
-              {t("home.random")}
-            </Button>
+          {loading ? (
+            <>
+              <Skeleton aria-hidden="true" className="h-10 w-full min-w-0 sm:flex-1 bg-gray-200 motion-reduce:animate-none" />
+              <Skeleton aria-hidden="true" className="h-10 w-full sm:w-56 bg-gray-200 motion-reduce:animate-none" />
+              <Skeleton aria-hidden="true" className="h-10 w-full sm:w-40 bg-gray-200 motion-reduce:animate-none" />
+            </>
+          ) : (
+            <>
+              <div className="relative min-w-0 flex-1">
+                <label htmlFor="recipe-search" className="sr-only">{t("home.search")}</label>
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  id="recipe-search"
+                  type="search"
+                  placeholder={t("home.search")}
+                  value={searchQuery}
+                  onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
+                  className="form-control-focus w-full border-gray-500 bg-white pl-10 [&::-webkit-search-cancel-button]:cursor-pointer"
+                />
+              </div>
+              <Select value={selectedCategory} onValueChange={handleCategorySelect}>
+                <SelectTrigger aria-label={t("home.category.filter")} className="form-control-focus w-full border-gray-500 bg-white sm:w-56">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {recipes.length > 0 && (
+                <Button
+                  type="button"
+                  onClick={handleRandomRecipe}
+                  className="bg-green-600 text-white hover:bg-green-700 [&_svg]:size-6"
+                >
+                  <Dices className="mr-2" />
+                  {t("home.random")}
+                </Button>
+              )}
+            </>
           )}
         </div>
 
@@ -166,21 +173,21 @@ export default function HomePage() {
         <div ref={recipeGridRef} aria-busy={loading} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {loading && Array.from({ length: itemsPerPage }, (_, index) => (
             <Card key={`skeleton-${index}`} aria-hidden="true" className="overflow-hidden">
-              <Skeleton className="aspect-[16/9] w-full rounded-none motion-reduce:animate-none" />
+              <Skeleton className="aspect-[16/9] w-full rounded-none bg-gray-200 motion-reduce:animate-none" />
               <CardContent className="p-4">
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-                  <Skeleton className="h-6 w-20 motion-reduce:animate-none" />
-                  <Skeleton className="h-6 w-16 motion-reduce:animate-none" />
-                  <Skeleton className="h-5 w-20 motion-reduce:animate-none" />
+                  <Skeleton className="h-6 w-20 bg-gray-200 motion-reduce:animate-none" />
+                  <Skeleton className="h-6 w-16 bg-gray-200 motion-reduce:animate-none" />
+                  <Skeleton className="h-5 w-20 bg-gray-200 motion-reduce:animate-none" />
                 </div>
-                <Skeleton className="h-6 w-3/4 mb-2 motion-reduce:animate-none" />
+                <Skeleton className="h-6 w-3/4 mb-2 bg-gray-200 motion-reduce:animate-none" />
                 <div className="h-[3.75rem] mb-4 space-y-2">
-                  <Skeleton className="h-4 w-full motion-reduce:animate-none" />
-                  <Skeleton className="h-4 w-5/6 motion-reduce:animate-none" />
+                  <Skeleton className="h-4 w-full bg-gray-200 motion-reduce:animate-none" />
+                  <Skeleton className="h-4 w-5/6 bg-gray-200 motion-reduce:animate-none" />
                 </div>
               </CardContent>
               <CardFooter className="p-4 pt-0">
-                <Skeleton className="h-10 w-full motion-reduce:animate-none" />
+                <Skeleton className="h-10 w-full bg-gray-200 motion-reduce:animate-none" />
               </CardFooter>
             </Card>
           ))}

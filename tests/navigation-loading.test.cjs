@@ -50,6 +50,7 @@ test("shared navigation selects the loading screen until the transition ends", (
       if (id === "react/jsx-runtime") return jsx
       if (id === "@/components/navigation-loading") return navigation
       if (id === "@/components/page-loading") return { PageLoading: "PageLoading" }
+      if (id === "@/lib/i18n") return { useLanguage: () => ({ t: (key) => key }) }
       throw new Error(`Unexpected import: ${id}`)
     },
   })
@@ -66,9 +67,9 @@ test("shared navigation selects the loading screen until the transition ends", (
   ]) {
     context.value.navigate(href, page)
     const view = render()
-    assert.equal(view.props.children[0], "page")
+    assert.equal(view.props.children[0].props.children, "page")
     const overlay = view.props.children[1]
-    assert.match(overlay.props.className, /fixed inset-0/)
+    assert.match(overlay.props.className, /absolute inset-0/)
     assert.equal(overlay.props.children.type, "PageLoading")
     assert.equal(overlay.props.children.props.variant, page)
     pending = false

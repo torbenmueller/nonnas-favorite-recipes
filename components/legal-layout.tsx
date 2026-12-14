@@ -4,7 +4,6 @@ import type { ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { BackNavigation } from "@/components/back-navigation"
 import { Footer } from "@/components/footer"
-import { Header } from "@/components/header"
 import { scrollToTopOnNextNavigation } from "@/components/scroll-to-top-on-navigation"
 import { useLanguage } from "@/lib/i18n"
 
@@ -13,8 +12,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
   const { t } = useLanguage()
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-red-50 to-green-50">
-      <Header />
+    <div className="min-h-full flex flex-col bg-gradient-to-b from-red-50 to-green-50">
       <main className="flex-1">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <BackNavigation onClick={() => {

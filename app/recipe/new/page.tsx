@@ -10,7 +10,6 @@ import {
   signOut,
   type User,
 } from "firebase/auth"
-import { Header } from "@/components/header"
 import { RecipeForm } from "@/components/recipe-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -94,8 +93,7 @@ export default function NewRecipePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
-      <Header />
+    <div className="min-h-full bg-gradient-to-b from-orange-50 via-yellow-50 to-amber-50">
       <main className="max-w-3xl mx-auto px-4 py-8">
         <BackNavigation onClick={() => router.push("/")}>{t("new.back")}</BackNavigation>
         <h1 className="text-3xl font-bold my-6">{t("new.title")}</h1>
