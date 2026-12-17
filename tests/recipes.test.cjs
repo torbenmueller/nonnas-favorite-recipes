@@ -13,16 +13,19 @@ function loadRecipes(options = {}) {
     collection: () => ({ collection: "recipes" }),
     doc: (...args) => args.length === 1
       ? { id: "generatedRecipeId" }
-      : { id: args[2] },
+      : { id: args[2], collection: args[1] },
     getDoc: async (document) => {
       calls.push(["getDoc", document.id])
+      if (options.getDoc) return options.getDoc()
       return options.document ?? { exists: () => false }
     },
-    getDocs: async () => ({ docs: options.documents ?? [] }),
-    setDoc: async (document, recipe) => {
-      calls.push(["setDoc", document.id, recipe])
-      if (options.saveError) throw options.saveError
-    },
+    getDocs: async () => options.getDocs ? options.getDocs() : { docs: options.documents ?? [] },
+    writeBatch: () => ({
+      set: (document, data) => calls.push(["setDoc", document.id, data, document.collection]),
+      commit: async () => {
+        if (options.saveError) throw options.saveError
+      },
+    }),
     updateDoc: async (document, recipe) => {
       calls.push(["updateDoc", document.id, recipe])
       if (options.updateError) throw options.updateError
@@ -74,6 +77,8 @@ test("creates a generated recipe and uploads its image before saving", async () 
   assert.equal(api.calls[1][0], "setDoc")
   assert.equal(api.calls[1][2].id, "generatedRecipeId")
   assert.equal(api.calls[1][2].image, "https://example.test/image")
+  assert.equal(api.calls[2][3], "recipeIndex")
+  assert.equal(api.calls[2][1], "generatedRecipeId")
 })
 
 test("does not save a document when image upload fails", async () => {
@@ -168,15 +173,27 @@ test("validates a recipe before uploading", async () => {
   assert.equal(api.calls.length, 0)
 })
 
-test("loads both imported numeric and generated IDs and rejects mismatched IDs", async () => {
-  const api = loadRecipes({ documents: [
-    { id: "generatedRecipeId", data: () => ({ ...recipe, id: "generatedRecipeId", image: "/image.jpg" }) },
-    { id: "1", data: () => ({ ...recipe, id: 1, image: "/image.jpg" }) },
-  ] })
-  const recipes = await api.getRecipes()
-  assert.deepEqual(Array.from(recipes, (item) => item.id), [1, "generatedRecipeId"])
+test("loads indexed IDs and rejects mismatched recipe IDs", async () => {
+  const api = loadRecipes({ documents: [{ id: "generatedRecipeId" }, { id: "1" }] })
+  assert.deepEqual(Array.from(await api.getRecipeIds()), ["generatedRecipeId", "1"])
   const invalid = loadRecipes({ document: { exists: () => true, id: "1", data: () => ({ ...recipe, id: 2, image: "/image.jpg" }) } })
   await assert.rejects(invalid.getRecipe("1"), /mismatched id/)
+})
+
+test("classifies malformed documents separately from Firestore errors", async () => {
+  const invalid = loadRecipes({ document: { exists: () => true, id: "bad", data: () => ({ ...recipe, id: "bad", servings: 0, image: "/image.jpg" }) } })
+  await assert.rejects(invalid.getRecipe("bad"), (error) => error instanceof invalid.InvalidRecipeError)
+  const failed = loadRecipes({ getDoc: () => Promise.reject(new Error("permission denied")) })
+  await assert.rejects(failed.getRecipe("1"), /permission denied/)
+})
+
+test("waits for delayed reads and returns their result", async () => {
+  let resolve
+  const request = new Promise((done) => { resolve = done })
+  const api = loadRecipes({ getDoc: () => request })
+  const result = api.getRecipe("1")
+  resolve({ exists: () => true, id: "1", data: () => ({ ...recipe, id: 1, image: "/image.jpg" }) })
+  assert.equal((await result).id, 1)
 })
 
 test("rejects malformed document paths without calling Firestore", async () => {

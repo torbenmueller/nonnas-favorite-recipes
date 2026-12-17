@@ -14,7 +14,7 @@ const code = typescript.transpileModule(source, {
   },
 }).outputText
 
-function createHome(recipeCount, loading = false, servings = 2, category = null) {
+function createHome(recipeCount, loading = false, servings = 2, category = null, loader = {}) {
   const recipes = Array.from({ length: recipeCount }, (_, index) => ({
     id: `recipe-${index + 1}`,
     title: `Recipe ${String(index + 1).padStart(2, "0")}`,
@@ -30,6 +30,7 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
   let loadingPage
   let hook = 0
   let scrolls = 0
+  const effects = []
   const api = {}
   const components = new Proxy({}, { get: (_target, name) => String(name) })
   vm.runInNewContext(code, {
@@ -47,7 +48,7 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
             state[index] = typeof value === "function" ? value(state[index]) : value
           }]
         },
-        useEffect: () => {},
+        useEffect: (effect) => { effects.push(effect) },
         useRef: () => ({ current: { scrollIntoView: () => { scrolls++ } } }),
       }
       if (id === "next/link" || id === "next/image") return { __esModule: true, default: id }
@@ -57,10 +58,16 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
       if (id === "@/lib/i18n") return { useLanguage: () => ({ language: "en", t: (key) => key }) }
       if (id === "@/lib/recipes") return {
         getRecipeTranslation: (recipe) => recipe,
-        getRecipes: async () => recipes,
+        getRecipeIds: loader.getRecipeIds ?? (async () => recipes.map((recipe) => recipe.id)),
+        getRecipe: loader.getRecipe ?? (async (id) => recipes.find((recipe) => recipe.id === id)),
+        InvalidRecipeError: loader.InvalidRecipeError ?? class InvalidRecipeError extends Error {},
+        sortRecipes: (items) => items.sort((a, b) => a.title.localeCompare(b.title)),
       }
       return components
     },
+    window: { location: { search: "" } },
+    URLSearchParams,
+    console: { error: () => {} },
   })
 
   function render() {
@@ -100,6 +107,7 @@ function createHome(recipeCount, loading = false, servings = 2, category = null)
     getScrolls: () => scrolls,
     getDestination: () => destination,
     getLoadingPage: () => loadingPage,
+    runLoadEffect: () => effects[0](),
     finishLoading: (failed = false) => {
       state[2] = failed ? [] : recipes
       state[3] = false
@@ -195,15 +203,77 @@ test("recipe card placeholders are replaced by results or an error after loading
   }
 })
 
-test("search, category, and random controls show placeholders until recipes finish loading", () => {
+test("a failed index request replaces placeholders with the load error", async () => {
+  const home = createHome(0, true, 2, null, { getRecipeIds: async () => { throw new Error("permission denied") } })
+  assert.equal(home.render().skeletons.length, 12)
+  home.runLoadEffect()
+  await new Promise(setImmediate)
+  const view = home.render()
+  assert.equal(view.skeletons.length, 0)
+  assert.equal(view.loadError, true)
+  assert.equal(view.noResults, false)
+})
+
+test("recipes render independently while another read is pending and errors remain isolated", async () => {
+  let resolveSlow
+  const slow = new Promise((resolve) => { resolveSlow = resolve })
+  class InvalidRecipeError extends Error {}
+  const good = (id) => ({
+    id, title: id, category: "Pasta", difficulty: "Easy", image: "/recipe.jpg",
+    cookTime: 10, servings: 2, description: "Description",
+  })
+  const home = createHome(0, true, 2, null, {
+    InvalidRecipeError,
+    getRecipeIds: async () => ["recipe-fast", "recipe-slow", "recipe-invalid"],
+    getRecipe: async (id) => {
+      if (id === "recipe-slow") return slow
+      if (id === "recipe-invalid") throw new InvalidRecipeError("invalid")
+      return good(id)
+    },
+  })
+  home.render()
+  home.runLoadEffect()
+  await new Promise(setImmediate)
+  let view = home.render()
+  assert.deepEqual(view.cards, ["recipe-fast"])
+  assert.equal(view.skeletons.length, 1)
+  assert.ok(view.searchInput)
+  assert.equal(view.randomButton.props.disabled, false)
+  assert.equal(view.loadError, false)
+  resolveSlow(good("recipe-slow"))
+  await new Promise(setImmediate)
+  view = home.render()
+  assert.deepEqual(view.cards, ["recipe-fast", "recipe-slow"])
+  assert.equal(view.skeletons.length, 0)
+  assert.equal(view.loadError, false)
+})
+
+test("a Firestore recipe error does not prevent other recipes appearing", async () => {
+  const home = createHome(1, true, 2, null, {
+    getRecipeIds: async () => ["recipe-1", "denied"],
+    getRecipe: async (id) => {
+      if (id === "denied") throw new Error("permission denied")
+      return { id, title: "Recipe 01", category: "Pasta" }
+    },
+  })
+  home.render()
+  home.runLoadEffect()
+  await new Promise(setImmediate)
+  const view = home.render()
+  assert.deepEqual(view.cards, ["recipe-1"])
+  assert.equal(view.loadError, true)
+  assert.equal(view.skeletons.length, 0)
+})
+
+test("search and category controls remain usable while recipes load", () => {
   for (const [recipeCount, failed] of [[3, false], [0, false], [3, true]]) {
     const home = createHome(recipeCount, true)
     let view = home.render()
-    assert.equal(view.controlSkeletons.length, 3)
-    assert.ok(view.controlSkeletons.every((skeleton) => /motion-reduce:animate-none/.test(skeleton.props.className)))
-    assert.equal(view.searchInput, undefined)
-    assert.equal(view.categorySelect, undefined)
-    assert.equal(view.randomButton, undefined)
+    assert.equal(view.controlSkeletons.length, 0)
+    assert.ok(view.searchInput)
+    assert.ok(view.categorySelect)
+    assert.ok(view.randomButton)
+    assert.equal(view.randomButton.props.disabled, true)
 
     home.finishLoading(failed)
     view = home.render()
@@ -211,6 +281,7 @@ test("search, category, and random controls show placeholders until recipes fini
     assert.ok(view.searchInput)
     assert.ok(view.categorySelect)
     assert.equal(Boolean(view.randomButton), recipeCount > 0 && !failed)
+    if (view.randomButton) assert.equal(view.randomButton.props.disabled, false)
     assert.equal(view.loadError, failed)
   }
 })

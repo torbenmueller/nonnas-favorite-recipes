@@ -53,6 +53,31 @@ There is no need to import any initial recipes. Recipe data is stored in the
 Firestore `recipes` collection; browser-created recipes use generated string
 document IDs that match their `id` field.
 
+The home page discovers recipe IDs from the `recipeIndex` collection and then
+loads each recipe independently. Creating a recipe in the app writes its
+index entry and recipe atomically. Before deploying a version that uses the
+index, publish the updated Firestore rules and run the one-time migration
+below from the project directory with a verified allowlisted administrator.
+Pause recipe creation in any older version of the app until the new version is
+deployed, or rerun the migration afterward:
+
+```powershell
+$credential = Get-Credential
+$env:FIREBASE_ADMIN_EMAIL = $credential.UserName
+$env:FIREBASE_ADMIN_PASSWORD = $credential.GetNetworkCredential().Password
+try { node scripts\migrate-recipe-index.cjs } finally {
+  Remove-Item Env:\FIREBASE_ADMIN_EMAIL, Env:\FIREBASE_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+The script uses the Firebase configuration in `.env.local` and can be rerun
+after an interrupted migration. Do not save the administrator password in a
+file. Recipes added directly in the Firebase console must be indexed by
+rerunning the migration. When deleting a recipe in the console, also delete
+its matching document in `recipeIndex`; the migration does not remove stale
+entries. An incomplete index means some recipes will not appear on the home
+page.
+
 Recipe fields `title`, `category`, `image`, `difficulty`, and `description` are
 strings. `tip` is a string of up to 1000 characters; older recipes may omit it.
 `cookTime` and `servings` are numbers; `ingredients` is an array of
@@ -64,6 +89,12 @@ that map continue to display their existing fields. Images can use paths in
 `public` or suitable public image URLs. Images uploaded through the form are
 stored in Firebase Storage. Their download URLs are public; do not upload
 private images.
+
+Recipe reads wait for Firestore without an application timeout. Once the index
+is available, a slow recipe does not prevent other recipes from appearing.
+An index request that stalls still prevents discovery of recipes. Invalid or
+missing recipe documents are skipped and logged to the browser console with
+their document IDs; correct those documents or their index entries in Firestore.
 
 If an image uploads but saving the recipe fails, the page reports this and
 the unused image may need to be removed in the Storage console. Replacing an

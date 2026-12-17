@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore"
+import { collection, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
 import { getRecipeDatabase, getRecipeStorage } from "@/lib/firebase"
 import type { Language } from "@/lib/i18n"
@@ -42,6 +42,8 @@ const recipeSchema = z.object({
 export type Recipe = z.infer<typeof recipeSchema>
 export type RecipeTranslation = z.infer<typeof localizedRecipeContentSchema>
 
+export class InvalidRecipeError extends Error {}
+
 export function getRecipeTranslation(recipe: Recipe, language: Language): RecipeTranslation {
   const translation = recipe.translations?.[language]
 
@@ -59,21 +61,29 @@ export function getRecipeTranslation(recipe: Recipe, language: Language): Recipe
 }
 
 function parseRecipe(documentId: string, data: unknown): Recipe {
-  const recipe = recipeSchema.parse(data)
+  const result = recipeSchema.safeParse(data)
+  if (!result.success) {
+    throw new InvalidRecipeError(`Recipe document ${documentId} is invalid`, { cause: result.error })
+  }
+  const recipe = result.data
   if (String(recipe.id) !== documentId) {
-    throw new Error(`Recipe document ${documentId} has a mismatched id`)
+    throw new InvalidRecipeError(`Recipe document ${documentId} has a mismatched id`)
   }
   return recipe
 }
 
-export async function getRecipes(): Promise<Recipe[]> {
-  const snapshot = await getDocs(collection(getRecipeDatabase(), "recipes"))
-  return snapshot.docs.map((item) => parseRecipe(item.id, item.data())).sort((a, b) => {
+export function sortRecipes(recipes: Recipe[]): Recipe[] {
+  return recipes.sort((a, b) => {
     if (typeof a.id === "number" && typeof b.id === "number") return a.id - b.id
     if (typeof a.id === "number") return -1
     if (typeof b.id === "number") return 1
     return a.title.localeCompare(b.title)
   })
+}
+
+export async function getRecipeIds(): Promise<string[]> {
+  const snapshot = await getDocs(collection(getRecipeDatabase(), "recipeIndex"))
+  return snapshot.docs.map((item) => item.id)
 }
 
 export async function getRecipe(id: string): Promise<Recipe | null> {
@@ -89,7 +99,10 @@ export async function createRecipe(data: Omit<Recipe, "id" | "image">, image: Fi
   await uploadBytes(imageRef, image, { contentType: image.type })
   try {
     recipe.image = await getDownloadURL(imageRef)
-    await setDoc(document, recipe)
+    const batch = writeBatch(getRecipeDatabase())
+    batch.set(document, recipe)
+    batch.set(doc(getRecipeDatabase(), "recipeIndex", document.id), {})
+    await batch.commit()
   } catch (error) {
     console.error("Recipe save failed after image upload; the uploaded image may need removal in Firebase Storage:", imageRef.fullPath, error)
     throw new Error("The recipe could not be saved after the image was uploaded. Check Firebase permissions and remove any unused image in Storage before retrying.", { cause: error })

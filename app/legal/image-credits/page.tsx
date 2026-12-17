@@ -22,6 +22,12 @@ export default function ImageCreditsPage() {
         <li>Risotto alla Milanese: <a className="link" href="https://pixabay.com/" target="_blank" rel="noopener noreferrer">© Pixabay</a></li>
         <li>Tiramisù: <a className="link" href="https://pixabay.com/de/users/tastylens-39583042/" target="_blank" rel="noopener noreferrer">© Tasty Lens</a></li>
       </ul>
+
+      <h2 className="font-semibold mb-1">{t("imageCredits.envato")}</h2>
+      <p className="mb-1">{t("imageCredits.envatoText")}</p>
+      <ul className="mb-4 list-disc list-inside">
+        <li>Seamless Pattern with Classical Italian Foods: <a className="link" href="https://graphicriver.net/user/onyxprj/portfolio" target="_blank" rel="noopener noreferrer">© ONYXprj</a></li>
+      </ul>
     </LegalLayout>
   )
 }

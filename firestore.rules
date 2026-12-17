@@ -67,5 +67,13 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validRecipe(recipeId);
       allow delete: if false;
     }
+
+    match /recipeIndex/{recipeId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([])
+        && existsAfter(/databases/$(database)/documents/recipes/$(recipeId));
+      allow delete: if isAdmin();
+    }
   }
 }

@@ -44,7 +44,7 @@ export default function NewRecipePage() {
       setError(t("new.firebaseConfigError"))
       setAuthLoading(false)
     }
-  }, [])
+  }, [t])
 
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

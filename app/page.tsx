@@ -15,7 +15,7 @@ import { useNavigationLoading } from "@/components/navigation-loading"
 import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RecipeBadges } from "@/components/recipe-badges"
-import { getRecipeTranslation, getRecipes, type Recipe } from "@/lib/recipes"
+import { getRecipe, getRecipeIds, getRecipeTranslation, InvalidRecipeError, sortRecipes, type Recipe } from "@/lib/recipes"
 import { useLanguage } from "@/lib/i18n"
 
 export default function HomePage() {
@@ -35,8 +35,17 @@ export default function HomePage() {
     let active = true
     const category = new URLSearchParams(window.location.search).get("category")
     if (category) setSelectedCategory(category)
-    getRecipes().then((items) => {
-      if (active) setRecipes(items)
+    getRecipeIds().then((ids) => {
+      return Promise.all(ids.map(async (id) => {
+        try {
+          const item = await getRecipe(id)
+          if (item && active) setRecipes((current) => sortRecipes([...current, item]))
+          if (!item) console.error(`Recipe index references a missing or invalid document: ${id}`)
+        } catch (err) {
+          console.error(`Could not load recipe ${id}:`, err)
+          if (active && !(err instanceof InvalidRecipeError)) setError(true)
+        }
+      }))
     }).catch((err) => {
       console.error("Could not load recipes:", err)
       if (active) setError(true)
@@ -114,7 +123,7 @@ export default function HomePage() {
               <h1 className="text-2xl sm:text-3xl text-orange-600 benvenuti mb-4 playwrite-it-moderna">Buon appetito!</h1>
             </div>
             <div className="md:w-1/2 w-full flex justify-center">
-              <img src="/images/italian_family.jpg" alt={t("home.italianFamily")} />
+              <Image src="/images/italian_family.jpg" alt={t("home.italianFamily")} width={640} height={357} />
             </div>
           </div>
         </div>
@@ -122,56 +131,47 @@ export default function HomePage() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          {loading ? (
-            <>
-              <Skeleton aria-hidden="true" className="h-10 w-full min-w-0 sm:flex-1 bg-gray-200 motion-reduce:animate-none" />
-              <Skeleton aria-hidden="true" className="h-10 w-full sm:w-56 bg-gray-200 motion-reduce:animate-none" />
-              <Skeleton aria-hidden="true" className="h-10 w-full sm:w-40 bg-gray-200 motion-reduce:animate-none" />
-            </>
-          ) : (
-            <>
-              <div className="relative min-w-0 flex-1">
-                <label htmlFor="recipe-search" className="sr-only">{t("home.search")}</label>
-                <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  id="recipe-search"
-                  type="search"
-                  placeholder={t("home.search")}
-                  value={searchQuery}
-                  onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
-                  className="form-control-focus w-full border-gray-500 bg-white pl-10 [&::-webkit-search-cancel-button]:cursor-pointer"
-                />
-              </div>
-              <Select value={selectedCategory} onValueChange={handleCategorySelect}>
-                <SelectTrigger aria-label={t("home.category.filter")} className="form-control-focus w-full border-gray-500 bg-white sm:w-56">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {recipes.length > 0 && (
-                <Button
-                  type="button"
-                  onClick={handleRandomRecipe}
-                  className="bg-green-600 text-white hover:bg-green-700 [&_svg]:size-6"
-                >
-                  <Dices className="mr-2" />
-                  {t("home.random")}
-                </Button>
-              )}
-            </>
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="recipe-search" className="sr-only">{t("home.search")}</label>
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              id="recipe-search"
+              type="search"
+              placeholder={t("home.search")}
+              value={searchQuery}
+              onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
+              className="form-control-focus w-full border-gray-500 bg-white pl-10 [&::-webkit-search-cancel-button]:cursor-pointer"
+            />
+          </div>
+          <Select value={selectedCategory} onValueChange={handleCategorySelect}>
+            <SelectTrigger aria-label={t("home.category.filter")} className="form-control-focus w-full border-gray-500 bg-white sm:w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((category) => (
+                <SelectItem key={category} value={category}>
+                  {category === "All" ? t("home.category.all") : getCategoryLabel(category)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {(loading || recipes.length > 0) && (
+            <Button
+              type="button"
+              disabled={recipes.length === 0}
+              onClick={handleRandomRecipe}
+              className="bg-green-600 text-white hover:bg-green-700 [&_svg]:size-6"
+            >
+              <Dices className="mr-2" />
+              {t("home.random")}
+            </Button>
           )}
         </div>
 
         {/* Recipe Grid */}
         {loading && <p role="status" className="sr-only">{t("home.loading")}</p>}
         <div ref={recipeGridRef} aria-busy={loading} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading && Array.from({ length: itemsPerPage }, (_, index) => (
+          {loading && Array.from({ length: recipes.length === 0 ? itemsPerPage : 1 }, (_, index) => (
             <Card key={`skeleton-${index}`} aria-hidden="true" className="overflow-hidden">
               <Skeleton className="aspect-[16/9] w-full rounded-none bg-gray-200 motion-reduce:animate-none" />
               <CardContent className="p-4">
@@ -319,7 +319,7 @@ export default function HomePage() {
               <div>
                 <p className="text-sm text-black mb-2">{t("footer.mailchimpNotice")}</p>
                 <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block max-w-full">
-                  <img src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} className="h-auto max-w-full" />
+                  <Image src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} className="h-auto max-w-full" />
                 </a>
               </div>
             </div>
