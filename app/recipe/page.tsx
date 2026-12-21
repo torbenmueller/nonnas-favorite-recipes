@@ -147,8 +147,8 @@ export default function RecipePage() {
                 savingLabel={t("recipe.savingChanges")}
                 errorMessage={t("recipe.updateError")}
                 onCancel={() => setEditing(false)}
-                onSave={async (data, image) => {
-                  const updatedRecipe = await updateRecipe(String(recipe.id), data, recipe.image, image, user.uid)
+                onSave={async (data, image, cardImage) => {
+                  const updatedRecipe = await updateRecipe(String(recipe.id), data, recipe.image, image, cardImage, user.uid)
                   setRecipe(updatedRecipe)
                   setServings(updatedRecipe.servings)
                   setEditing(false)

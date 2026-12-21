@@ -37,7 +37,9 @@ function loadRecipes(options = {}) {
       calls.push(["uploadBytes", ref.fullPath, file, metadata])
       if (options.uploadError) throw options.uploadError
     },
-    getDownloadURL: async () => "https://example.test/image",
+    getDownloadURL: async (ref) => ref.fullPath.startsWith("recipe-card-images/")
+      ? "https://example.test/card-image"
+      : "https://example.test/image",
   }
   const source = fs.readFileSync(path.join(__dirname, "..", "lib", "recipes.ts"), "utf8")
   const code = typescript.transpileModule(source, {
@@ -68,45 +70,64 @@ const recipe = {
   instructions: ["Cook"],
 }
 
-test("creates a generated recipe and uploads its image before saving", async () => {
+test("creates a generated recipe and uploads both images before saving", async () => {
   const api = loadRecipes()
   const image = { type: "image/png" }
-  assert.equal(await api.createRecipe(recipe, image, "user1"), "generatedRecipeId")
+  const cardImage = { type: "image/webp" }
+  assert.equal(await api.createRecipe(recipe, image, cardImage, "user1"), "generatedRecipeId")
   assert.equal(api.calls[0][0], "uploadBytes")
   assert.equal(api.calls[0][1], "recipe-images/user1/generatedRecipeId")
-  assert.equal(api.calls[1][0], "setDoc")
-  assert.equal(api.calls[1][2].id, "generatedRecipeId")
-  assert.equal(api.calls[1][2].image, "https://example.test/image")
-  assert.equal(api.calls[2][3], "recipeIndex")
-  assert.equal(api.calls[2][1], "generatedRecipeId")
+  assert.equal(api.calls[1][0], "uploadBytes")
+  assert.equal(api.calls[1][1], "recipe-card-images/user1/generatedRecipeId")
+  const saved = api.calls[2][2]
+  assert.equal(saved.id, "generatedRecipeId")
+  assert.equal(saved.image, "https://example.test/image")
+  assert.equal(saved.cardImage, "https://example.test/card-image")
+  assert.equal(api.calls[3][3], "recipeIndex")
+  assert.equal(api.calls[3][1], "generatedRecipeId")
+})
+
+test("requires a card image before creating or updating a legacy recipe", async () => {
+  const api = loadRecipes()
+  await assert.rejects(api.createRecipe(recipe, {}, null, "user1"), /card image is required/)
+  await assert.rejects(api.updateRecipe("recipe_1", recipe, "/image.jpg", {}, null, "user1"), /card image is required/)
+  assert.equal(api.calls.length, 0)
 })
 
 test("does not save a document when image upload fails", async () => {
   const api = loadRecipes({ uploadError: new Error("upload denied") })
-  await assert.rejects(api.createRecipe(recipe, {}, "user1"), /upload denied/)
+  await assert.rejects(api.createRecipe(recipe, {}, {}, "user1"), /upload denied/)
   assert.equal(api.calls.some((call) => call[0] === "setDoc"), false)
 })
 
 test("reports a potentially orphaned image if saving fails", async () => {
   const api = loadRecipes({ saveError: new Error("permission denied") })
-  await assert.rejects(api.createRecipe(recipe, {}, "user1"), /image was uploaded/)
+  await assert.rejects(api.createRecipe(recipe, {}, {}, "user1"), /image was uploaded/)
   assert.equal(api.calls.some((call) => call[0] === "error"), true)
 })
 
 test("updates recipe details while retaining the current image", async () => {
   const api = loadRecipes()
-  const updated = await api.updateRecipe("recipe_1", { ...recipe, title: "Updated recipe" }, "/current-image.jpg", null, "user1")
+  const updated = await api.updateRecipe(
+    "recipe_1",
+    { ...recipe, title: "Updated recipe", cardImage: "/current-card-image.webp" },
+    "/current-image.jpg",
+    null,
+    null,
+    "user1",
+  )
   assert.equal(updated.title, "Updated recipe")
   assert.equal(updated.image, "/current-image.jpg")
+  assert.equal(updated.cardImage, "/current-card-image.webp")
   assert.equal(api.calls[0][0], "updateDoc")
   assert.equal(api.calls[0][1], "recipe_1")
 })
 
 test("saves recipe-specific tips when creating and updating recipes", async () => {
   const api = loadRecipes()
-  await api.createRecipe({ ...recipe, tip: "Use fresh basil." }, {}, "user1")
+  await api.createRecipe({ ...recipe, tip: "Use fresh basil." }, {}, {}, "user1")
   assert.equal(api.calls.find((call) => call[0] === "setDoc")[2].tip, "Use fresh basil.")
-  const updated = await api.updateRecipe("recipe_1", { ...recipe, tip: "Salt the pasta water." }, "/image.jpg", null, "user1")
+  const updated = await api.updateRecipe("recipe_1", { ...recipe, tip: "Salt the pasta water.", cardImage: "/card.webp" }, "/image.jpg", null, null, "user1")
   assert.equal(updated.tip, "Salt the pasta water.")
   assert.equal(api.calls.find((call) => call[0] === "updateDoc")[2].tip, "Salt the pasta water.")
 })
@@ -126,7 +147,7 @@ test("saves all manual recipe translations and returns the selected language", a
     de: translation("Nudeln", "Nudeln", "Die Nudeln kochen."),
     it: translation("Pasta", "Pasta", "Cuocere la pasta."),
   }
-  await api.createRecipe({ ...recipe, translations }, {}, "user1")
+  await api.createRecipe({ ...recipe, translations }, {}, {}, "user1")
   const saved = api.calls.find((call) => call[0] === "setDoc")[2]
   assert.equal(saved.translations.de.title, "Nudeln")
   assert.equal(saved.translations.it.ingredients[0].name, "Pasta")
@@ -148,28 +169,48 @@ test("falls back to the original recipe text when a legacy recipe has no transla
 
 test("loads older recipes without a tip", async () => {
   const api = loadRecipes({ document: { exists: () => true, id: "1", data: () => ({ ...recipe, id: 1, image: "/image.jpg" }) } })
-  assert.equal((await api.getRecipe("1")).tip, "")
+  const loaded = await api.getRecipe("1")
+  assert.equal(loaded.tip, "")
+  assert.equal(loaded.cardImage, undefined)
 })
 
 test("uploads a replacement image before updating the recipe", async () => {
   const api = loadRecipes()
   const image = { type: "image/png" }
-  const updated = await api.updateRecipe("recipe_1", recipe, "/current-image.jpg", image, "user1")
+  const updated = await api.updateRecipe("recipe_1", { ...recipe, cardImage: "/card.webp" }, "/current-image.jpg", image, null, "user1")
   assert.equal(api.calls[0][0], "uploadBytes")
   assert.equal(api.calls[0][1], "recipe-images/user1/generatedRecipeId")
   assert.equal(api.calls[1][0], "updateDoc")
   assert.equal(updated.image, "https://example.test/image")
 })
 
+test("replaces a recipe card image without changing the recipe image", async () => {
+  const api = loadRecipes()
+  const cardImage = { type: "image/webp" }
+  const updated = await api.updateRecipe(
+    "recipe_1",
+    { ...recipe, cardImage: "/current-card-image.webp" },
+    "/current-image.jpg",
+    null,
+    cardImage,
+    "user1",
+  )
+  assert.equal(api.calls[0][0], "uploadBytes")
+  assert.equal(api.calls[0][1], "recipe-card-images/user1/generatedRecipeId")
+  assert.equal(api.calls[1][0], "updateDoc")
+  assert.equal(updated.image, "/current-image.jpg")
+  assert.equal(updated.cardImage, "https://example.test/card-image")
+})
+
 test("validates an update before uploading or writing", async () => {
   const api = loadRecipes()
-  await assert.rejects(api.updateRecipe("recipe_1", { ...recipe, servings: 0 }, "/image.jpg", {}, "user1"))
+  await assert.rejects(api.updateRecipe("recipe_1", { ...recipe, servings: 0 }, "/image.jpg", {}, null, "user1"))
   assert.equal(api.calls.length, 0)
 })
 
 test("validates a recipe before uploading", async () => {
   const api = loadRecipes()
-  await assert.rejects(api.createRecipe({ ...recipe, servings: 0 }, {}, "user1"))
+  await assert.rejects(api.createRecipe({ ...recipe, servings: 0 }, {}, {}, "user1"))
   assert.equal(api.calls.length, 0)
 })
 

@@ -21,6 +21,7 @@ function createHome(recipeCount, loading = false, servings = 2, category = null,
     category: category ?? (index < 14 ? "Pasta" : "Soup"),
     difficulty: "Easy",
     image: "/recipe.jpg",
+    cardImage: loader.cardImage,
     cookTime: 10,
     servings,
     description: "Description",
@@ -133,6 +134,14 @@ test("recipe cards show metadata before the title without a servings summary", (
   assert.ok(!nodes.some((node) => node.type === "Users"))
   assert.ok(nodes.some((node) => node.props.src === "/images/it.svg" && node.props.alt === "home.italianFlag"))
   assert.ok(nodes.some((node) => node.props.src === "/images/italian_family.jpg" && node.props.alt === "home.italianFamily"))
+})
+
+test("recipe cards use only their card image, leaving legacy cards without an image", () => {
+  const withImage = createHome(1, false, 2, null, { cardImage: "/card.webp" }).render()
+  assert.equal(withImage.nodes.find((node) => node.type === "CardImage").props.src, "/card.webp")
+  const legacy = createHome(1).render()
+  assert.deepEqual(legacy.cards, ["recipe-1"])
+  assert.equal(legacy.nodes.find((node) => node.type === "CardImage"), undefined)
 })
 
 test("newsletter validation sets and clears translated messages", () => {

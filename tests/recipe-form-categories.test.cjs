@@ -22,6 +22,7 @@ function createForm(recipe, language = "en") {
   const state = []
   let hook = 0
   let saved
+  let savedCardImage
   const api = {}
   vm.runInNewContext(compile("components", "recipe-form.tsx"), {
     exports: api,
@@ -56,7 +57,10 @@ function createForm(recipe, language = "en") {
       submitLabel: "save",
       savingLabel: "saving",
       errorMessage: "error",
-      onSave: async (data) => { saved = data },
+      onSave: async (data, _image, cardImage) => {
+        saved = data
+        savedCardImage = cardImage
+      },
     })
     const nodes = []
     function walk(node) {
@@ -69,7 +73,7 @@ function createForm(recipe, language = "en") {
     walk(form)
     return { form, nodes, selector: nodes.find((node) => node.props.id === "recipe-category") }
   }
-  return { render, saved: () => saved }
+  return { render, saved: () => saved, savedCardImage: () => savedCardImage }
 }
 
 function recipeWithCategory(category) {
@@ -86,6 +90,7 @@ function recipeWithCategory(category) {
     title: "Title",
     category,
     image: "/image.jpg",
+    cardImage: "/card-image.webp",
     cookTime: 10,
     servings: 2,
     difficulty: "Easy",
@@ -159,4 +164,55 @@ test("a missing canonical category cannot be saved even with translated categori
   const form = createForm(recipe)
   await form.render().form.props.onSubmit({ preventDefault() {} })
   assert.equal(form.saved(), undefined)
+})
+
+test("saves a separate card image smaller than one MiB", async () => {
+  const form = createForm(recipeWithCategory("Pasta"))
+  let view = form.render()
+  const image = { type: "image/webp", size: 1024 * 1024 - 1 }
+  view.nodes.find((node) => node.props.id === "recipe-card-image").props.onChange({
+    target: { files: [image] },
+  })
+  view = form.render()
+  await view.form.props.onSubmit({ preventDefault() {} })
+  assert.equal(form.savedCardImage(), image)
+})
+
+test("rejects card images at or above one MiB", async () => {
+  for (const size of [1024 * 1024, 1024 * 1024 + 1]) {
+    const form = createForm(recipeWithCategory("Pasta"))
+    let view = form.render()
+    view.nodes.find((node) => node.props.id === "recipe-card-image").props.onChange({
+      target: { files: [{ type: "image/webp", size }] },
+    })
+    view = form.render()
+    await view.form.props.onSubmit({ preventDefault() {} })
+    view = form.render()
+    assert.equal(form.saved(), undefined)
+    assert.ok(view.nodes.some((node) => node.props.role === "alert" &&
+      node.props.children === "form.cardImageError"))
+  }
+})
+
+test("requires a card image for a legacy recipe but not an existing card image", async () => {
+  const recipe = recipeWithCategory("Pasta")
+  delete recipe.cardImage
+  const form = createForm(recipe)
+  let view = form.render()
+  assert.equal(view.nodes.find((node) => node.props.id === "recipe-card-image").props.required, true)
+  await view.form.props.onSubmit({ preventDefault() {} })
+  view = form.render()
+  assert.equal(form.saved(), undefined)
+  assert.ok(view.nodes.some((node) => node.props.role === "alert" &&
+    node.props.children === "form.chooseCardImage"))
+  const image = { type: "image/webp", size: 1000 }
+  view.nodes.find((node) => node.props.id === "recipe-card-image").props.onChange({
+    target: { files: [image] },
+  })
+  await form.render().form.props.onSubmit({ preventDefault() {} })
+  assert.equal(form.savedCardImage(), image)
+  assert.equal(createForm(recipeWithCategory("Pasta")).render().nodes.find(
+    (node) => node.props.id === "recipe-card-image").props.required, false)
+  assert.equal(createForm(undefined).render().nodes.find(
+    (node) => node.props.id === "recipe-card-image").props.required, true)
 })

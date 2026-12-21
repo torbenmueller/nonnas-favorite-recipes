@@ -196,9 +196,11 @@ export default function HomePage() {
             const content = getRecipeTranslation(recipe, language)
             return (
             <Card key={recipe.id} className="group overflow-hidden hover:shadow-lg transition-shadow">
-              <CardHeader className="p-0">
-              <CardImage src={recipe.image} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
-              </CardHeader>
+              {recipe.cardImage && (
+                <CardHeader className="p-0">
+                  <CardImage src={recipe.cardImage} alt={content.title} className="[&>img]:transition-transform [&>img]:duration-300 motion-safe:group-hover:[&>img]:scale-105" />
+                </CardHeader>
+              )}
               <CardContent className="p-4">
                 <RecipeBadges category={content.category} difficulty={recipe.difficulty} cookTime={recipe.cookTime} className="mb-2" />
               <CardTitle className="text-xl mb-2">{content.title}</CardTitle>

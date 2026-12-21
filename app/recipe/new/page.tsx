@@ -124,10 +124,10 @@ export default function NewRecipePage() {
                 savingLabel={t("new.savingRecipe")}
                 errorMessage={t("new.saveError")}
                 onBusyChange={setBusy}
-                onSave={async (data, image) => {
-                  if (!user || !image) throw new Error("A signed-in user and recipe image are required.")
+                onSave={async (data, image, cardImage) => {
+                  if (!user || !image || !cardImage) throw new Error("A signed-in user, recipe image, and card image are required.")
                   setMessage("")
-                  const id = await createRecipe(data, image, user.uid)
+                  const id = await createRecipe(data, image, cardImage, user.uid)
                   router.push(`/recipe/?id=${encodeURIComponent(id)}`)
                 }}
               />

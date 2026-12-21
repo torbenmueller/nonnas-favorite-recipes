@@ -40,7 +40,7 @@ service cloud.firestore {
 
     function validRecipe(recipeId) {
       return request.resource.data.keys().hasOnly([
-          'id', 'title', 'category', 'image', 'cookTime', 'servings',
+          'id', 'title', 'category', 'image', 'cardImage', 'cookTime', 'servings',
           'difficulty', 'description', 'tip', 'ingredients', 'instructions',
           'translations'
         ])
@@ -48,6 +48,8 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.category is string
         && request.resource.data.image is string
+        && request.resource.data.cardImage is string
+        && request.resource.data.cardImage.size() > 0
         && request.resource.data.cookTime is number
         && request.resource.data.cookTime >= 0
         && request.resource.data.servings is number

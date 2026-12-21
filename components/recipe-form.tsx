@@ -19,6 +19,7 @@ type RecipeData = Omit<Recipe, "id" | "image">
 const FORM_LANGUAGES: Language[] = ["en", "de", "it"]
 const LANGUAGE_NAMES: Record<Language, string> = { en: "English", de: "Deutsch", it: "Italiano" }
 const UNIT_OPTIONS = ["g", "kg", "ml", "l", "tsp", "tbsp", "cup", "pinch", "whole"]
+const CARD_IMAGE_MAX_SIZE = 1024 * 1024
 
 function getLocalizedInitialValue(recipe: Recipe | undefined, language: Language): LocalizedContentInput {
   const translation = recipe?.translations?.[language]
@@ -57,7 +58,7 @@ interface RecipeFormProps {
   submitLabel: string
   savingLabel: string
   errorMessage: string
-  onSave: (data: RecipeData, image: File | null) => Promise<void>
+  onSave: (data: RecipeData, image: File | null, cardImage: File | null) => Promise<void>
   onBusyChange?: (busy: boolean) => void
   onCancel?: () => void
 }
@@ -82,6 +83,7 @@ export function RecipeForm({
     ? recipe.ingredients.map((ingredient) => ({ amount: String(ingredient.amount) }))
     : [{ amount: "" }])
   const [image, setImage] = useState<File | null>(null)
+  const [cardImage, setCardImage] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
@@ -174,8 +176,16 @@ export function RecipeForm({
       setError(t("form.chooseImage"))
       return
     }
+    if (!recipe?.cardImage && !cardImage) {
+      setError(t("form.chooseCardImage"))
+      return
+    }
     if (image && (!["image/jpeg", "image/png", "image/webp"].includes(image.type) || image.size === 0 || image.size > 5 * 1024 * 1024)) {
       setError(t("form.imageError"))
+      return
+    }
+    if (cardImage && (!["image/jpeg", "image/png", "image/webp"].includes(cardImage.type) || cardImage.size === 0 || cardImage.size >= CARD_IMAGE_MAX_SIZE)) {
+      setError(t("form.cardImageError"))
       return
     }
 
@@ -193,7 +203,8 @@ export function RecipeForm({
         ingredients: parsedIngredients,
         instructions: translations.en.instructions,
         translations,
-      }, image)
+        ...(recipe?.cardImage ? { cardImage: recipe.cardImage } : {}),
+      }, image, cardImage)
     } catch (err) {
       console.error("Recipe save failed:", err)
       setError(err instanceof Error && err.message.includes("after the image was uploaded.")
@@ -387,6 +398,10 @@ export function RecipeForm({
           {imageRequired ? t("form.image") : t("form.replaceImage")}
         </Label>
         <Input className="form-control-focus" id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp" required={imageRequired} onChange={(event) => setImage(event.target.files?.[0] ?? null)} />
+      </div>
+      <div>
+        <Label htmlFor="recipe-card-image">{t(recipe?.cardImage ? "form.replaceCardImage" : "form.cardImage")}</Label>
+        <Input className="form-control-focus" id="recipe-card-image" type="file" accept="image/jpeg,image/png,image/webp" required={!recipe?.cardImage} onChange={(event) => setCardImage(event.target.files?.[0] ?? null)} />
       </div>
       <div className="flex gap-3">
         <Button type="submit" disabled={busy}>{busy ? savingLabel : submitLabel}</Button>

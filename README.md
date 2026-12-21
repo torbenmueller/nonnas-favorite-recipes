@@ -23,11 +23,11 @@ can sign in and add recipes and images from the website.
 5. Publish `firestore.rules` in the Firestore **Rules** tab and
    `storage.rules` in the Storage **Rules** tab. Recipe data and images are
    publicly readable. Only signed-in users with a verified email on the
-   allowlist can create recipes and upload JPEG, PNG, or WebP images up to
-   5 MiB. Verified administrators can create and edit recipe documents;
+   allowlist can create recipes and upload JPEG, PNG, or WebP recipe images up
+   to 5 MiB and card images smaller than 1 MiB. Verified administrators can create and edit recipe documents;
    deletes are denied in the browser, so use the Firebase console to delete
-   recipes. Republish the Firestore rules whenever `firestore.rules` changes;
-   uploading the website alone does not update them. Do not use test-mode
+   recipes. Republish both rule sets whenever they change; uploading the website
+   alone does not update them. Do not use test-mode
    rules in production.
 6. Copy `.env.example` to `.env.local` and fill in the web app configuration
    values from Firebase project settings. These `NEXT_PUBLIC_` values are
@@ -52,6 +52,11 @@ After Firebase setup, use **New Recipe** to sign in and create recipes.
 There is no need to import any initial recipes. Recipe data is stored in the
 Firestore `recipes` collection; browser-created recipes use generated string
 document IDs that match their `id` field.
+
+New recipes require a separate card image smaller than 1 MiB; approximately
+400 × 224 pixels is recommended. Existing recipes without a card image remain
+visible without an image on their cards and require one when next edited.
+Replacing an existing card image is optional.
 
 The home page discovers recipe IDs from the `recipeIndex` collection and then
 loads each recipe independently. Creating a recipe in the app writes its
@@ -78,8 +83,9 @@ its matching document in `recipeIndex`; the migration does not remove stale
 entries. An incomplete index means some recipes will not appear on the home
 page.
 
-Recipe fields `title`, `category`, `image`, `difficulty`, and `description` are
-strings. `tip` is a string of up to 1000 characters; older recipes may omit it.
+Recipe fields `title`, `category`, `image`, `cardImage`, `difficulty`, and
+`description` are strings; older recipes may omit `cardImage`. `tip` is a
+string of up to 1000 characters; older recipes may omit it.
 `cookTime` and `servings` are numbers; `ingredients` is an array of
 maps with `name` (string), `amount` (number), and `unit` (string);
 `instructions` is an array of strings. New recipes also store a `translations`
