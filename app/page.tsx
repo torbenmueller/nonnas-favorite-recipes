@@ -311,7 +311,7 @@ export default function HomePage() {
                     {t("footer.newsletterConsent")}
                   </p>
                 </label>
-                <button type="submit" className="w-fit bg-white hover:bg-green-600 text-black hover:text-white transition-colors duration-200 py-2 px-4 rounded-md">
+                <button type="submit" className="w-fit bg-white hover:bg-green-600 text-black hover:text-white transition-colors py-2 px-4 rounded-md">
                   {t("footer.subscribe")}
                 </button>
                 <div aria-hidden="true" className="absolute -left-[5000px]">
@@ -321,7 +321,7 @@ export default function HomePage() {
               <div>
                 <p className="text-sm text-black mb-2">{t("footer.mailchimpNotice")}</p>
                 <a href="http://eepurl.com/C8gAUoCryu" target="_blank" rel="noopener noreferrer" className="inline-block max-w-full">
-                  <Image src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={220} height={40} className="h-auto max-w-full" />
+                  <Image src="https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/intuit-mc-rewards-text-dark.svg" alt="Intuit Mailchimp" width={1000} height={295} className="h-auto w-[220px] max-w-full" />
                 </a>
               </div>
             </div>

@@ -88,6 +88,16 @@ p, span {
   font-style: normal;
 }
 
+@font-face {
+  font-family: "Header Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 80%;
+}
+
+.header-title {
+  font-family: "Lobster", "Header Fallback", sans-serif;
+}
+
 .playwrite-it-moderna {
   font-family: "Playwrite IT Moderna Variable", cursive;
   font-weight: 400;

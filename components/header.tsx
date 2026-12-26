@@ -20,12 +20,14 @@ export function Header() {
     <header className="sticky top-0 z-40 bg-red-700 text-white shadow-lg">
       <div className="max-w-7xl mx-auto px-4 py-4 md:py-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
-          <div className="min-w-0">
-            <Link href="/" className="flex items-center gap-3 sm:gap-4">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
+          <div className="w-full min-w-0 md:flex-1">
+            <Link href="/" className="flex items-center gap-[clamp(0.75rem,2.5vw,1rem)]">
+              <div className="h-[clamp(3rem,10vw,4rem)] w-[clamp(3rem,10vw,4rem)] bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden">
                 <Image src="/images/Nonna.jpg" alt="Nonna" width={64} height={64} className="w-full h-full object-cover rounded-full" />
               </div>
-              <h1 className="text-3xl sm:text-5xl lobster-regular">Nonna&apos;s Favorite Recipes</h1>
+              <div className="min-w-0 flex-1 [container-type:inline-size]">
+                <h1 className="header-title lobster-regular text-[clamp(1rem,10.4cqw,3rem)] leading-[1.2]">Nonna&apos;s Favorite Recipes</h1>
+              </div>
             </Link>
           </div>
           

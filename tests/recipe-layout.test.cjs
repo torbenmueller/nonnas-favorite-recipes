@@ -16,23 +16,36 @@ function compile(file) {
   }).outputText
 }
 
-test("recipe image uses the card image on mobile and falls back to the full image", () => {
+function createCardImage() {
   const api = {}
+  const errors = []
+  let state = null
   vm.runInNewContext(compile(["components", "ui", "card-image.tsx"]), {
     exports: api,
+    console: { error: (message) => errors.push(message) },
     require: (id) => {
       if (id === "react/jsx-runtime") return {
-        jsx: (type, props) => ({ type, props }),
-        jsxs: (type, props) => ({ type, props }),
+        jsx: (type, props, key) => ({ type, props, key }),
+        jsxs: (type, props, key) => ({ type, props, key }),
+      }
+      if (id === "react") return {
+        useState: () => [state, (value) => { state = value }],
+        useCallback: (callback) => callback,
       }
       if (id === "next/image") return "Image"
+      if (id === "@/components/ui/skeleton") return { Skeleton: "Skeleton" }
       if (id === "@/lib/utils") return { cn: (...classes) => classes.filter(Boolean).join(" ") }
       throw new Error(`Unexpected import: ${id}`)
     },
   })
+  return { render: (props) => api.CardImage(props), errors }
+}
 
-  const withMobile = api.CardImage({ src: "/full.jpg", mobileSrc: "/small.jpg", alt: "Recipe" })
-  const picture = withMobile.props.children
+test("recipe image uses the card image on mobile and falls back to the full image", () => {
+  const { render } = createCardImage()
+  const withMobile = render({ src: "/full.jpg", mobileSrc: "/small.jpg", alt: "Recipe" })
+  const [picture, skeleton] = withMobile.props.children
+  assert.equal(skeleton, false)
   assert.equal(picture.type, "picture")
   const [source, image] = picture.props.children
   assert.equal(source.props.media, "screen and (max-width: 767px)")
@@ -40,9 +53,28 @@ test("recipe image uses the card image on mobile and falls back to the full imag
   assert.equal(image.props.src, "/full.jpg")
   assert.equal(image.props.alt, "Recipe")
 
-  const withoutMobile = api.CardImage({ src: "/full.jpg", alt: "Recipe" })
-  assert.equal(withoutMobile.props.children.type, "Image")
-  assert.equal(withoutMobile.props.children.props.src, "/full.jpg")
+  const withoutMobile = render({ src: "/full.jpg", alt: "Recipe" }).props.children[0]
+  assert.equal(withoutMobile.type, "Image")
+  assert.equal(withoutMobile.props.src, "/full.jpg")
+})
+
+test("recipe image skeleton clears on load or error and returns for a changed image", () => {
+  const { render, errors } = createCardImage()
+  const props = { src: "/full.jpg", mobileSrc: "/small.jpg", alt: "Recipe", showLoadingSkeleton: true }
+  let [picture, skeleton] = render(props).props.children
+  assert.equal(skeleton.type, "Skeleton")
+  assert.equal(skeleton.props["aria-hidden"], "true")
+  assert.match(skeleton.props.className, /motion-reduce:animate-none/)
+  picture.props.children[1].props.onLoad()
+  assert.equal(render(props).props.children[1], false)
+
+  const changedProps = { ...props, mobileSrc: "/new-small.jpg" }
+  ;[picture, skeleton] = render(changedProps).props.children
+  assert.equal(skeleton.type, "Skeleton")
+  picture.props.children[1].props.onError()
+  assert.equal(render(changedProps).props.children[1], false)
+  assert.deepEqual(errors, ["Could not load recipe image."])
+  assert.equal(render({ ...changedProps, src: "/new-full.jpg" }).props.children[1].type, "Skeleton")
 })
 
 test("recipe metadata displays category, difficulty and cooking time together", () => {
@@ -127,6 +159,7 @@ test("recipe layout keeps the footer through loading, success and failure", () =
       const image = nodes.find((node) => node.type === "CardImage")
       assert.equal(image.props.src, "/full.jpg")
       assert.equal(image.props.mobileSrc, "/small.jpg")
+      assert.equal(image.props.showLoadingSkeleton, true)
     }
     if (scenario.loading) {
       const status = nodes.find((node) => node.props.role === "status")

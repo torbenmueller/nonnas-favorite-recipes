@@ -160,7 +160,7 @@ export default function RecipePage() {
 
         {/* Recipe Header */}
         <div className="mb-8 mt-4">
-          <CardImage src={recipe.image} mobileSrc={recipe.cardImage} alt={recipe.title} className="print:max-w-xs" />
+          <CardImage src={recipe.image} mobileSrc={recipe.cardImage} alt={recipe.title} className="print:max-w-xs" showLoadingSkeleton />
 
           <RecipeBadges category={content.category} difficulty={recipe.difficulty} cookTime={recipe.cookTime} className="my-4" />
 

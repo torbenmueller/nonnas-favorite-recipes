@@ -164,6 +164,12 @@ test("newsletter validation sets and clears translated messages", () => {
   assert.equal(message, "")
 })
 
+test("newsletter logo reserves its intrinsic aspect ratio before loading", () => {
+  const { nodes } = createHome(0).render()
+  const logo = nodes.find((node) => node.type === "next/image" && node.props.alt === "Intuit Mailchimp")
+  assert.equal(logo.props.width / logo.props.height, 1000 / 295)
+})
+
 test("navigating to a recipe immediately shows the recipe loading screen", () => {
   const home = createHome(1)
   const view = home.render()
