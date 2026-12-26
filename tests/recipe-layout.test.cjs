@@ -16,6 +16,35 @@ function compile(file) {
   }).outputText
 }
 
+test("recipe image uses the card image on mobile and falls back to the full image", () => {
+  const api = {}
+  vm.runInNewContext(compile(["components", "ui", "card-image.tsx"]), {
+    exports: api,
+    require: (id) => {
+      if (id === "react/jsx-runtime") return {
+        jsx: (type, props) => ({ type, props }),
+        jsxs: (type, props) => ({ type, props }),
+      }
+      if (id === "next/image") return "Image"
+      if (id === "@/lib/utils") return { cn: (...classes) => classes.filter(Boolean).join(" ") }
+      throw new Error(`Unexpected import: ${id}`)
+    },
+  })
+
+  const withMobile = api.CardImage({ src: "/full.jpg", mobileSrc: "/small.jpg", alt: "Recipe" })
+  const picture = withMobile.props.children
+  assert.equal(picture.type, "picture")
+  const [source, image] = picture.props.children
+  assert.equal(source.props.media, "screen and (max-width: 767px)")
+  assert.equal(source.props.srcSet, "/small.jpg")
+  assert.equal(image.props.src, "/full.jpg")
+  assert.equal(image.props.alt, "Recipe")
+
+  const withoutMobile = api.CardImage({ src: "/full.jpg", alt: "Recipe" })
+  assert.equal(withoutMobile.props.children.type, "Image")
+  assert.equal(withoutMobile.props.children.props.src, "/full.jpg")
+})
+
 test("recipe metadata displays category, difficulty and cooking time together", () => {
   const api = {}
   vm.runInNewContext(compile(["components", "recipe-badges.tsx"]), {
@@ -42,7 +71,7 @@ test("recipe metadata displays category, difficulty and cooking time together", 
 })
 
 test("recipe layout keeps the footer through loading, success and failure", () => {
-  const recipe = { id: "1", servings: 2, ingredients: [], instructions: [] }
+  const recipe = { id: "1", image: "/full.jpg", cardImage: "/small.jpg", servings: 2, ingredients: [], instructions: [] }
   const state = [null, null, false, 1, true, false, false, false]
   let hook = 0
   const api = {}
@@ -94,6 +123,11 @@ test("recipe layout keeps the footer through loading, success and failure", () =
     walk(page)
     assert.equal(nodes.filter((node) => node.type === "Footer").length, 1)
     assert.equal(nodes.filter((node) => node.type === "main").length, 1)
+    if (scenario.recipe) {
+      const image = nodes.find((node) => node.type === "CardImage")
+      assert.equal(image.props.src, "/full.jpg")
+      assert.equal(image.props.mobileSrc, "/small.jpg")
+    }
     if (scenario.loading) {
       const status = nodes.find((node) => node.props.role === "status")
       assert.equal(status.props.children[0], scenario.message)
